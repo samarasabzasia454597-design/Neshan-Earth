@@ -6,152 +6,120 @@
 <title>Neshan Earth | نشان ارث</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
-  :root{
-    --bg:#f6f7f5; --glass:rgba(255,255,255,0.62); --glass-strong:rgba(255,255,255,0.86);
-    --border:rgba(20,30,25,0.08); --ink:#12211a; --ink-soft:#5c6b62;
-    --accent:#1f7a5c; --accent-soft:#e4f3ec; --accent2:#c98a3e;
-    --shadow:0 8px 32px rgba(20,40,30,0.10), 0 1px 2px rgba(20,40,30,0.06); --radius:20px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'Vazirmatn',sans-serif;color:var(--ink)}
-  #globeCanvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
-  #map2d{position:fixed;inset:0;width:100%;height:100%;display:none;z-index:2}
+:root{
+  --bg:#f7f8f6; --glass:rgba(255,255,255,0.78); --glass-strong:rgba(255,255,255,0.95);
+  --border:rgba(20,30,25,0.09); --ink:#12211a; --ink-soft:#5c6b62;
+  --accent:#1f7a5c; --accent-soft:#e4f3ec; --accent2:#c98a3e;
+  --shadow:0 8px 28px rgba(20,40,30,0.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'Vazirmatn',sans-serif;color:var(--ink)}
+#globeCanvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
+#map2d{position:fixed;inset:0;width:100%;height:100%;display:none;z-index:2}
+.num{font-family:'Space Grotesk',sans-serif;direction:ltr;unicode-bidi:isolate}
 
-  .num{font-family:'Space Grotesk','Vazirmatn',sans-serif;direction:ltr;unicode-bidi:isolate}
+.topbar{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;width:min(540px,92vw)}
+.menu-btn{width:46px;height:46px;border-radius:50%;background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--border);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.menu-btn:hover{background:var(--glass-strong)}
+.menu-btn svg{width:20px;height:20px;stroke:#12211a;stroke-width:1.8;fill:none;stroke-linecap:round}
+.searchwrap{flex:1;position:relative}
+.searchbox{display:flex;align-items:center;gap:10px;background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:999px;padding:11px 15px;box-shadow:var(--shadow)}
+.searchbox svg{width:16px;height:16px;stroke:#5c6b62;stroke-width:2;fill:none}
+.searchbox input{border:none;outline:none;background:transparent;flex:1;font-size:14px;color:var(--ink);font-family:inherit}
+.searchbox input::placeholder{color:#8b968f}
+.spinner{width:13px;height:13px;border:2px solid rgba(31,122,92,.25);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:none}
+.spinner.show{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.results{position:absolute;top:calc(100%+8px);left:0;right:0;background:var(--glass-strong);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);max-height:0;opacity:0;overflow:hidden;transition:.3s;z-index:50}
+.results.open{max-height:280px;opacity:1;overflow-y:auto}
+.result-item{padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--border);font-size:13px}
+.result-item:hover{background:var(--accent-soft)}
+.result-item b{display:block;font-weight:600}
+.result-item span{font-size:11px;color:var(--ink-soft)}
 
-  .topbar{position:fixed;top:22px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:12px;width:min(560px,88vw)}
-  .menu-btn{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:var(--glass);backdrop-filter:blur(18px)saturate(160%);border:1px solid var(--border);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.25s}
-  .menu-btn:hover{transform:scale(1.06);background:var(--glass-strong)}
-  .menu-btn svg{width:20px;height:20px}
-  .searchwrap{position:relative;flex:1 1 auto}
-  .searchbox{display:flex;align-items:center;gap:10px;background:var(--glass);backdrop-filter:blur(18px)saturate(160%);border:1px solid var(--border);border-radius:999px;padding:13px 18px;box-shadow:var(--shadow)}
-  .searchbox svg{width:18px;height:18px;flex:0 0 auto;opacity:.55}
-  .searchbox input{border:none;outline:none;background:transparent;flex:1;font-size:15px;color:var(--ink)}
-  .searchbox input::placeholder{color:#8b968f}
-  .spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(31,122,92,.25);border-top-color:var(--accent);animation:spin .7s linear infinite;display:none}
-  .spinner.show{display:block}
-  @keyframes spin{to{transform:rotate(360deg)}}
+.zoom-controls{position:fixed;left:14px;bottom:20px;z-index:30;display:flex;flex-direction:column;gap:7px}
+.zoom-controls button{width:42px;height:42px;border-radius:50%;border:1px solid var(--border);background:var(--glass-strong);backdrop-filter:blur(16px);box-shadow:var(--shadow);font-size:19px;cursor:pointer;color:var(--ink);font-weight:600;display:flex;align-items:center;justify-content:center}
+.zoom-controls button:hover{background:var(--accent);color:#fff}
+.zoom-controls button svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.2;fill:none}
 
-  .results{position:absolute;top:calc(100%+8px);left:0;right:0;background:var(--glass-strong);backdrop-filter:blur(20px)saturate(160%);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;max-height:0;opacity:0;transition:.3s}
-  .results.open{max-height:320px;opacity:1;overflow-y:auto}
-  .result-item{padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--border);font-size:13.5px;display:flex;flex-direction:column;gap:2px}
-  .result-item:last-child{border-bottom:none}
-  .result-item:hover{background:var(--accent-soft)}
-  .result-item b{font-weight:600;font-size:14px}
-  .result-item span{color:var(--ink-soft);font-size:12px}
+.side-controls{position:fixed;right:14px;bottom:20px;z-index:30;display:flex;flex-direction:column;gap:7px}
+.sc-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--glass-strong);backdrop-filter:blur(16px);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.2s}
+.sc-btn:hover,.sc-btn.active{background:var(--accent)}
+.sc-btn:hover svg,.sc-btn.active svg{stroke:#fff}
+.sc-btn svg{width:18px;height:18px;stroke:#12211a;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sc-btn .tip{position:absolute;right:54px;background:var(--glass-strong);padding:5px 10px;border-radius:8px;font-size:11px;white-space:nowrap;opacity:0;pointer-events:none;border:1px solid var(--border);box-shadow:var(--shadow)}
+.sc-btn:hover .tip{opacity:1}
 
-  .overlay{position:fixed;inset:0;background:rgba(15,25,20,0.18);backdrop-filter:blur(2px);z-index:45;opacity:0;pointer-events:none;transition:.3s}
-  .overlay.show{opacity:1;pointer-events:auto}
-  .panel{position:fixed;top:0;right:-380px;width:340px;height:100%;background:var(--glass-strong);backdrop-filter:blur(24px)saturate(160%);border-left:1px solid var(--border);z-index:50;transition:right .35s cubic-bezier(.2,.8,.2,1);padding:26px 20px;overflow-y:auto}
-  .panel.open{right:0}
-  .brand-mark{display:flex;align-items:center;gap:10px;margin-bottom:22px}
-  .brand-mark .dot{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#2fa87c);box-shadow:0 6px 16px rgba(31,122,92,.35)}
-  .tool-item{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:16px;cursor:pointer;margin-bottom:8px;border:1px solid transparent;transition:.2s}
-  .tool-item:hover{background:var(--accent-soft);border-color:rgba(31,122,92,.15);transform:translateX(-2px)}
-  .tool-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:#eef2ef;flex:0 0 auto;font-size:18px}
-  .tool-text b{display:block;font-size:14px;font-weight:600}
-  .tool-text span{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:1px}
-  .section-label{font-size:11px;color:var(--ink-soft);font-weight:600;letter-spacing:.5px;margin:18px 0 8px 4px;text-transform:uppercase}
+.layers-pop{position:fixed;right:66px;bottom:20px;z-index:31;background:var(--glass-strong);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:8px;display:none;flex-direction:column;gap:3px;width:200px}
+.layers-pop.show{display:flex}
+.layer-opt{padding:9px 11px;border-radius:10px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:10px}
+.layer-opt:hover,.layer-opt.active{background:var(--accent);color:#fff}
+.layer-opt svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.7;fill:none}
 
-  .measure-hud{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(140%);background:var(--glass-strong);backdrop-filter:blur(20px)saturate(160%);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:14px 20px;z-index:42;display:flex;align-items:center;gap:18px;transition:.35s}
-  .measure-hud.show{transform:translateX(-50%) translateY(0)}
-  .measure-hud .mtitle{font-size:12px;color:var(--ink-soft)}
-  .measure-hud .mval{font-size:22px;font-weight:700;color:var(--accent)}
-  .measure-hud button{border:none;background:#eef2ef;color:var(--ink);padding:8px 14px;border-radius:10px;font-size:12.5px;cursor:pointer;font-weight:600;transition:.2s}
-  .measure-hud button:hover{background:var(--accent);color:#fff}
-  .measure-hud button.stop{background:#f4e3e0;color:#a8402e}
-  .measure-hud button.stop:hover{background:#e05c42;color:#fff}
+.measure-hud{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(140%);background:var(--glass-strong);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:11px 15px;z-index:35;display:flex;gap:12px;align-items:center;transition:.35s}
+.measure-hud.show{transform:translateX(-50%) translateY(0)}
+.measure-hud .mval{font-size:17px;font-weight:700;color:var(--accent)}
+.measure-hud button{border:none;background:#eef2ef;color:var(--ink);padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit}
+.measure-hud button.stop{background:#f4e3e0;color:#a8402e}
 
-  .geo-pop{position:fixed;z-index:41;background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,0.12);padding:16px 18px;min-width:240px;opacity:0;transform:translateY(6px) scale(.97);pointer-events:none;transition:.2s}
-  .geo-pop.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
-  .geo-pop .coord{font-size:15px;font-weight:700;margin-bottom:10px;color:#12211a}
-  .geo-pop .row{display:flex;justify-content:space-between;font-size:12.5px;color:#5c6b62;margin-bottom:5px}
-  .geo-pop .acts{display:flex;gap:8px;margin-top:14px}
-  .geo-pop .acts button{flex:1;border:none;background:#f0f4f1;color:#1f7a5c;font-weight:600;font-size:12px;padding:9px 8px;border-radius:10px;cursor:pointer;transition:all .2s}
-  .geo-pop .acts button:hover{background:#1f7a5c;color:#fff}
+.geo-pop{position:fixed;z-index:41;background:#fff;border:1px solid #e5e7eb;border-radius:13px;box-shadow:0 12px 36px rgba(0,0,0,0.11);padding:13px 15px;min-width:220px;opacity:0;pointer-events:none;transform:scale(.97);transition:.2s}
+.geo-pop.show{opacity:1;pointer-events:auto;transform:scale(1)}
+.geo-pop .coord{font-weight:700;margin-bottom:7px;font-size:13.5px}
+.geo-pop .row{display:flex;justify-content:space-between;font-size:12px;color:#5c6b62;margin-bottom:3px}
+.geo-pop .acts{display:flex;gap:7px;margin-top:11px}
+.geo-pop button{flex:1;border:none;background:#f0f4f1;color:#1f7a5c;padding:7px;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600}
+.geo-pop button:hover{background:var(--accent);color:#fff}
 
-  .modal-back{position:fixed;inset:0;background:rgba(15,25,20,.28);backdrop-filter:blur(4px);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
-  .modal-back.show{display:flex}
-  .modal{width:min(420px,100%);max-height:86vh;overflow-y:auto;background:var(--glass-strong);backdrop-filter:blur(26px)saturate(160%);border:1px solid var(--border);border-radius:24px;box-shadow:0 20px 60px rgba(10,25,18,.25);padding:26px;position:relative;animation:pop .28s cubic-bezier(.2,.8,.2,1)}
-  @keyframes pop{from{opacity:0;transform:translateY(14px)scale(.96)}to{opacity:1;transform:translateY(0)scale(1)}}
-  .modal h2{font-size:19px;font-weight:800;margin-bottom:2px}
-  .modal .msub{font-size:12px;color:var(--ink-soft);margin-bottom:18px}
-  .modal-close{position:absolute;top:18px;left:18px;width:32px;height:32px;border-radius:50%;background:#eef2ef;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none}
-  .modal-close:hover{background:#e2e8e4}
+.overlay{position:fixed;inset:0;background:rgba(15,25,20,0.14);z-index:45;opacity:0;pointer-events:none;transition:.3s}
+.overlay.show{opacity:1;pointer-events:auto}
+.panel{position:fixed;top:0;right:-370px;width:330px;height:100%;background:var(--glass-strong);backdrop-filter:blur(24px);border-left:1px solid var(--border);z-index:50;transition:right .35s;padding:18px 14px;overflow-y:auto}
+.panel.open{right:0}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.brand .dot{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#2fa87c)}
+.section{font-size:10px;color:var(--ink-soft);font-weight:600;letter-spacing:.4px;margin:13px 0 5px;text-transform:uppercase}
+.tool{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;margin-bottom:3px;transition:.15s}
+.tool:hover{background:var(--accent-soft)}
+.tool-icon{width:32px;height:32px;border-radius:8px;background:#eef2ef;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tool-icon svg{width:16px;height:16px;stroke:#12211a;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tool b{display:block;font-size:12.5px}
+.tool span{font-size:10px;color:var(--ink-soft)}
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
+.tool-grid .tool{margin:0}
 
-  .field{margin-bottom:14px}
-  .field label{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:6px;font-weight:600}
-  .field input,.field select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--border);background:#fff;font-size:14px;outline:none;color:var(--ink)}
-  .field input:focus,.field select:focus{border-color:var(--accent)}
-  .row2{display:flex;gap:10px}
-  .row2 .field{flex:1}
-  .btn-primary{width:100%;padding:13px;border:none;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;font-size:14.5px;cursor:pointer;transition:.2s;box-shadow:0 8px 18px rgba(31,122,92,.28)}
-  .btn-primary:hover{background:#186a4f;transform:translateY(-1px)}
-  .result-box{margin-top:16px;padding:16px;background:var(--accent-soft);border-radius:16px;text-align:center;display:none}
-  .result-box.show{display:block}
-  .result-box .big{font-size:30px;font-weight:800;color:var(--accent)}
-  .result-box .tag{font-size:12.5px;color:var(--ink-soft);margin-top:4px}
-
-  .calc-screen{background:#12211a;color:#fff;border-radius:16px;padding:18px;text-align:left;direction:ltr;font-family:'Space Grotesk',sans-serif;font-size:30px;margin-bottom:14px;overflow-x:auto;white-space:nowrap}
-  .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  .calc-grid button{padding:15px 0;border-radius:12px;border:none;background:#eef2ef;font-size:16px;cursor:pointer;font-weight:500;transition:.15s}
-  .calc-grid button:hover{background:#e2e8e4}
-  .calc-grid button.op{background:var(--accent-soft);color:var(--accent);font-weight:700}
-  .calc-grid button.eq{background:var(--accent);color:#fff;grid-column:span 2}
-
-  .gauge-wrap{display:flex;gap:14px}
-  .gauge{flex:1;background:var(--accent-soft);border-radius:18px;padding:18px;text-align:center}
-  .gauge .gval{font-size:26px;font-weight:800;color:var(--accent)}
-  .gauge .glabel{font-size:11.5px;color:var(--ink-soft);margin-top:4px}
-  .gauge .gicon{font-size:22px;margin-bottom:4px}
-
-  .eq-item{padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--border);margin-bottom:8px;cursor:pointer;transition:.2s}
-  .eq-item:hover{background:var(--accent-soft)}
-  .eq-item .mag{font-weight:800;font-size:16px;color:var(--accent2)}
-  .eq-item .place{font-size:13px;margin-top:2px}
-  .eq-item .time{font-size:11px;color:var(--ink-soft);margin-top:2px}
-
-  .loading-row{text-align:center;padding:24px;color:var(--ink-soft);font-size:13px}
-
-  .bottom-left{position:fixed;bottom:18px;right:18px;z-index:30;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:14px;padding:10px 14px;font-size:10.5px;color:var(--ink-soft);box-shadow:var(--shadow)}
-  .bottom-left b{color:var(--ink)}
-
-  .zoom-controls{position:fixed;left:18px;bottom:26px;z-index:30;display:flex;flex-direction:column;gap:8px}
-  .zoom-controls button{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--glass-strong);backdrop-filter:blur(16px);box-shadow:var(--shadow);font-size:19px;cursor:pointer;color:var(--ink);font-weight:600}
-  .zoom-controls button:hover{background:var(--accent);color:#fff}
-
-  .side-controls{position:fixed;right:18px;bottom:26px;z-index:30;display:flex;flex-direction:column;gap:10px;align-items:center}
-  .sc-btn{width:46px;height:46px;border-radius:50%;border:1px solid var(--border);background:var(--glass-strong);backdrop-filter:blur(16px)saturate(160%);box-shadow:var(--shadow);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;transition:.2s;font-size:18px}
-  .sc-btn:hover{background:var(--accent-soft);transform:scale(1.05)}
-  .sc-btn.active{background:var(--accent);color:#fff}
-  .sc-btn .tip{position:absolute;right:56px;top:50%;transform:translateY(-50%);background:var(--glass-strong);backdrop-filter:blur(14px);border:1px solid var(--border);padding:6px 12px;border-radius:9px;font-size:11.5px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--shadow)}
-  .sc-btn:hover .tip{opacity:1}
-
-  .layers-pop{position:fixed;right:74px;bottom:26px;z-index:31;background:var(--glass-strong);backdrop-filter:blur(22px)saturate(160%);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:10px;display:none;flex-direction:column;gap:6px;width:190px}
-  .layers-pop.show{display:flex}
-  .layer-opt{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;cursor:pointer;font-size:13px}
-  .layer-opt:hover{background:var(--accent-soft)}
-  .layer-opt.active{background:var(--accent);color:#fff;font-weight:700}
-  .layer-opt .li{font-size:16px}
-
-  .loader{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .5s ease}
-  .loader .ring{width:56px;height:56px;border-radius:50%;border:3px solid var(--accent-soft);border-top-color:var(--accent);animation:spin .8s linear infinite}
-  .loader .ltext{font-size:13px;color:var(--ink-soft)}
-  .loader .lbrand{font-size:22px;font-weight:800}
-
-  ::-webkit-scrollbar{width:6px}
-  ::-webkit-scrollbar-thumb{background:rgba(20,30,25,.18);border-radius:6px}
-
-  @media (max-width:520px){
-    .panel{width:86vw;right:-90vw}
-    .measure-hud{flex-wrap:wrap;justify-content:center;width:88vw}
-  }
+.modal-back{position:fixed;inset:0;background:rgba(15,25,20,.22);z-index:60;display:none;align-items:center;justify-content:center;padding:12px}
+.modal-back.show{display:flex}
+.modal{width:min(400px,100%);max-height:88vh;overflow-y:auto;background:var(--glass-strong);backdrop-filter:blur(24px);border:1px solid var(--border);border-radius:16px;padding:18px;position:relative;box-shadow:0 18px 48px rgba(0,0,0,0.11)}
+.modal h2{font-size:16px;font-weight:800;margin-bottom:2px}
+.modal .msub{font-size:11px;color:var(--ink-soft);margin-bottom:12px}
+.modal-close{position:absolute;top:11px;left:11px;width:26px;height:26px;border-radius:50%;background:#eef2ef;border:none;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;color:var(--ink-soft);margin-bottom:3px}
+.field input,.field select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:#fff;font-size:13px;font-family:inherit;outline:none}
+.btn-primary{width:100%;padding:10px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;margin-top:5px}
+.result-box{margin-top:11px;padding:11px;background:var(--accent-soft);border-radius:10px;text-align:center;display:none}
+.result-box.show{display:block}
+.result-box .big{font-size:24px;font-weight:800;color:var(--accent)}
+.calc-screen{background:#12211a;color:#fff;border-radius:10px;padding:11px;text-align:left;direction:ltr;font-family:'Space Grotesk';font-size:22px;margin-bottom:9px}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.calc-grid button{padding:11px 0;border-radius:8px;border:none;background:#eef2ef;font-size:13.5px;cursor:pointer;font-family:inherit}
+.calc-grid button.op{background:var(--accent-soft);color:var(--accent)}
+.calc-grid button.eq{background:var(--accent);color:#fff;grid-column:span 2}
+.eq-item{padding:9px 10px;border-radius:9px;background:#fff;border:1px solid var(--border);margin-bottom:5px;cursor:pointer}
+.eq-item:hover{background:var(--accent-soft)}
+.eq-item .mag{font-weight:800;color:var(--accent2)}
+.loading-row{text-align:center;padding:16px;color:var(--ink-soft);font-size:12px}
+.bottom-left{position:fixed;bottom:12px;right:12px;z-index:30;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:10px;padding:6px 10px;font-size:10px;color:var(--ink-soft);box-shadow:var(--shadow)}
+.bottom-left b{color:var(--ink)}
+#backTo3D{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:32;background:var(--glass-strong);border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:12px;cursor:pointer;display:none;box-shadow:var(--shadow);align-items:center;gap:6px}
+.loader{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;transition:opacity .5s}
+.loader .ring{width:44px;height:44px;border:3px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+.loader .lbrand{font-size:19px;font-weight:800}
+.loader .ltext{font-size:12px;color:var(--ink-soft)}
 </style>
 </head>
 <body>
-
 <div class="loader" id="loader">
   <div class="ring"></div>
   <div class="lbrand">Neshan Earth</div>
@@ -161,781 +129,894 @@
 <canvas id="globeCanvas"></canvas>
 <div id="map2d"></div>
 
-<!-- TOP BAR -->
 <div class="topbar">
-  <div class="menu-btn" id="menuBtn" title="منو">
-    <svg viewBox="0 0 24 24" fill="none"><line class="bar" x1="4" y1="7" x2="20" y2="7"/><line class="bar" x1="4" y1="12" x2="20" y2="12"/><line class="bar" x1="4" y1="17" x2="20" y2="17"/></svg>
+  <div class="menu-btn" id="menuBtn">
+    <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
   </div>
   <div class="searchwrap">
     <div class="searchbox">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#5c6b62" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="searchInput" type="text" placeholder="جستجوی شهر، کشور یا مکان...">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="searchInput" type="text" placeholder="جستجوی شهر یا مکان...">
       <div class="spinner" id="searchSpinner"></div>
     </div>
     <div class="results" id="searchResults"></div>
   </div>
 </div>
 
-<!-- ZOOM CONTROLS (works for both 3D and 2D) -->
 <div class="zoom-controls">
-  <button id="zoomIn">+</button>
-  <button id="zoomOut">−</button>
+  <button id="zoomIn"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+  <button id="zoomOut"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
 </div>
 
-<!-- SIDE CONTROLS (3D only) -->
 <div class="side-controls">
-  <div class="sc-btn" id="fullscreenBtn"><span class="tip">تمام‌صفحه</span>⛶</div>
-  <div class="sc-btn" id="autorotateBtn"><span class="tip">چرخش خودکار</span><span id="autorotateIcon">▶</span></div>
-  <div class="sc-btn" id="gridBtn"><span class="tip">شبکه مختصات</span>#</div>
-  <div class="sc-btn" id="layersBtn"><span class="tip">تغییر نقشه</span>🗺️</div>
-  <div class="sc-btn" id="compassBtn">
-    <span class="tip">بازگشت به دید اول</span>
-    <svg id="compassNeedle" viewBox="0 0 24 24" fill="none">
-      <circle cx="12" cy="12" r="10.5" stroke="#5c6b62" stroke-width="1.2"/>
-      <path d="M12 3 L15 12 L12 21 L9 12 Z" fill="#c9483a"/>
-      <path d="M12 21 L15 12 L12 3 L9 12 Z" fill="#c7cfc9" opacity="0"/>
-    </svg>
+  <div class="sc-btn" id="quickMeasureBtn" title="اندازه‌گیری">
+    <span class="tip">اندازه‌گیری سریع</span>
+    <svg viewBox="0 0 24 24"><path d="M2 12h4l3-9 4 18 3-9h6"/></svg>
+  </div>
+  <div class="sc-btn" id="pinBtn" title="نشان‌گذاری">
+    <span class="tip">نشان‌گذاری</span>
+    <svg viewBox="0 0 24 24"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+  </div>
+  <div class="sc-btn" id="fullscreenBtn">
+    <span class="tip">تمام‌صفحه</span>
+    <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+  </div>
+  <div class="sc-btn" id="autorotateBtn">
+    <span class="tip">چرخش خودکار</span>
+    <svg viewBox="0 0 24 24" id="arIcon"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>
+  </div>
+  <div class="sc-btn" id="layersBtn">
+    <span class="tip">لایه نقشه</span>
+    <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+  </div>
+  <div class="sc-btn" id="homeBtn">
+    <span class="tip">دید اول</span>
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
   </div>
 </div>
 
 <div class="layers-pop" id="layersPop">
-  <div class="layer-opt active" data-layer="satellite"><span class="li">🛰️</span> ماهواره‌ای سه‌بعدی</div>
-  <div class="layer-opt" data-layer="night"><span class="li">🌃</span> نور شب</div>
-  <div class="layer-opt" data-layer="terrain"><span class="li">⛰️</span> توپوگرافی</div>
-  <div class="layer-opt" data-layer="flat"><span class="li">🗺️</span> نقشه تخت ماهواره‌ای (۲D)</div>
+  <div class="layer-opt active" data-layer="satellite">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    ماهواره‌ای سه‌بعدی
+  </div>
+  <div class="layer-opt" data-layer="night">
+    <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    نور شب
+  </div>
+  <div class="layer-opt" data-layer="terrain">
+    <svg viewBox="0 0 24 24"><path d="M2 20h20L12 4 2 20z"/><path d="M8 20l4-8 4 8"/></svg>
+    توپوگرافی
+  </div>
+  <div class="layer-opt" data-layer="flat">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+    نقشه تخت (۲D)
+  </div>
 </div>
 
-<!-- MEASURE HUD with beautiful table -->
 <div class="measure-hud" id="measureHud">
-  <div style="flex:1">
-    <div class="mtitle">مسافت کل</div>
+  <div>
+    <div style="font-size:11px;color:var(--ink-soft)">مسافت کل</div>
     <div class="mval num" id="measureVal">۰ متر</div>
-    <div id="measureDetails" style="margin-top:8px;font-size:11.5px;max-height:110px;overflow:auto;border-top:1px solid #e5e7eb;padding-top:6px;display:none"></div>
   </div>
-  <div style="display:flex;flex-direction:column;gap:6px">
-    <button id="measureUndo">حذف آخرین نقطه</button>
-    <button class="stop" id="measureStop">پایان اندازه‌گیری</button>
+  <div style="display:flex;flex-direction:column;gap:5px">
+    <button id="measureUndo">حذف نقطه</button>
+    <button class="stop" id="measureStop">پایان</button>
   </div>
 </div>
 
-<!-- GEO POPUP - Beautiful White -->
 <div class="geo-pop" id="geoPop">
-  <div class="coord num" id="geoCoord">0.0000, 0.0000</div>
-  <div class="row"><span>عرض جغرافیایی</span><span class="num" id="geoLat">--</span></div>
-  <div class="row"><span>طول جغرافیایی</span><span class="num" id="geoLon">--</span></div>
+  <div class="coord num" id="geoCoord">0.0000 , 0.0000</div>
+  <div class="row"><span>عرض</span><span class="num" id="geoLat">--</span></div>
+  <div class="row"><span>طول</span><span class="num" id="geoLon">--</span></div>
   <div class="acts">
-    <button id="geoWeatherBtn">آب و هوای اینجا</button>
-    <button id="geoMeasureBtn">شروع اندازه‌گیری</button>
+    <button id="geoWeather">آب‌وهوا</button>
+    <button id="geoMeasure">اندازه‌گیری</button>
   </div>
 </div>
 
-<!-- SIDE PANEL -->
 <div class="overlay" id="overlay"></div>
 <div class="panel" id="panel">
-  <div class="brand-mark">
+  <div class="brand">
     <div class="dot"></div>
     <div>
-      <div style="font-weight:800;font-size:16px">Neshan Earth</div>
-      <div style="font-size:11px;color:var(--ink-soft)">نشان ارث</div>
+      <div style="font-weight:800;font-size:14.5px">Neshan Earth</div>
+      <div style="font-size:10.5px;color:var(--ink-soft)">نشان ارث</div>
     </div>
   </div>
-  <div class="section-label">ابزارهای نقشه</div>
-  <div class="tool-item" data-tool="measure"><div class="tool-icon">📏</div><div class="tool-text"><b>اندازه‌گیری مسافت</b><span>روی نقشه کلیک کنید تا فاصله واقعی محاسبه شود</span></div></div>
-  <div class="tool-item" data-tool="earthquake"><div class="tool-icon">🌍</div><div class="tool-text"><b>زلزله‌های اخیر</b><span>داده زنده از USGS</span></div></div>
-  <div class="tool-item" data-tool="weather"><div class="tool-icon">☁️</div><div class="tool-text"><b>آب و هوای شهرها</b><span>بر اساس مختصات دقیق</span></div></div>
-  <div class="tool-item" data-tool="gauges"><div class="tool-icon">🌡️</div><div class="tool-text"><b>دماسنج و فشارسنج</b><span>نمایش زنده برای آخرین نقطه انتخابی</span></div></div>
-  <div class="section-label">ابزارهای محاسباتی</div>
-  <div class="tool-item" data-tool="calculator"><div class="tool-icon">🧮</div><div class="tool-text"><b>ماشین حساب</b><span>محاسبات سریع و ساده</span></div></div>
-  <div class="tool-item" data-tool="converter"><div class="tool-icon">🔁</div><div class="tool-text"><b>تبدیل واحد</b><span>طول، وزن، دما و سرعت</span></div></div>
-  <div class="tool-item" data-tool="bmi"><div class="tool-icon">⚖️</div><div class="tool-text"><b>شاخص توده بدنی (BMI)</b><span>محاسبه چاقی و لاغری</span></div></div>
-  <div class="tool-item" data-tool="bodyfat"><div class="tool-icon">💪</div><div class="tool-text"><b>درصد چربی بدن</b><span>روش استاندارد نیروی دریایی آمریکا</span></div></div>
-  <div class="section-label">درباره</div>
-  <div style="font-size:11.5px;color:var(--ink-soft);line-height:1.9;padding:0 4px">
-    Neshan Earth نقشه تعاملی سه‌بعدی و تخت با داده‌های واقعی. وقتی زوم می‌کنید و بافت محو می‌شود، از لایه‌ها به نقشه ماهواره‌ای تخت سوئیچ کنید (شارپ و دقیق). اندازه‌گیری با خط قرمز زیبا + جدول کامل فاصله (متر + کیلومتر + کل).
+
+  <div class="section">اندازه‌گیری روی نقشه</div>
+  <div class="tool" data-tool="measure">
+    <div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-9 4 18 3-9h6"/></svg></div>
+    <div><b>مسافت چندنقطه‌ای</b><span>فاصله واقعی روی کره</span></div>
+  </div>
+  <div class="tool" data-tool="bearing">
+    <div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.2 7.8 14.5 14.5 7.8 16.2 9.5 9.5 16.2 7.8"/></svg></div>
+    <div><b>زاویه و جهت</b><span>آزیموت بین دو نقطه</span></div>
+  </div>
+  <div class="tool" data-tool="scale">
+    <div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M2 12h20M6 8v8M10 10v4M14 8v8M18 10v4"/></svg></div>
+    <div><b>مقیاس نقشه</b><span>نسبت فاصله</span></div>
+  </div>
+
+  <div class="section">ریاضی و محاسبات</div>
+  <div class="tool-grid">
+    <div class="tool" data-tool="calculator"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="8" y2="18.01"/><line x1="12" y1="18" x2="12" y2="18.01"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg></div><div><b>ماشین حساب</b></div></div>
+    <div class="tool" data-tool="percent"><div class="tool-icon"><svg viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div><div><b>درصد</b></div></div>
+    <div class="tool" data-tool="average"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16l4-8 4 4 4-6"/></svg></div><div><b>میانگین</b></div></div>
+    <div class="tool" data-tool="proportion"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M4 7h6M4 17h6M14 7h6M14 17h6M8 7v10M16 7v10"/></svg></div><div><b>تناسب</b></div></div>
+    <div class="tool" data-tool="factorial"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></div><div><b>فاکتوریل</b></div></div>
+    <div class="tool" data-tool="power"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div><div><b>توان و ریشه</b></div></div>
+    <div class="tool" data-tool="random"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><circle cx="8" cy="8" r="1.5"/><circle cx="16" cy="8" r="1.5"/><circle cx="8" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.5"/><circle cx="12" cy="12" r="1.5"/></svg></div><div><b>عدد تصادفی</b></div></div>
+    <div class="tool" data-tool="gcd"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 8.5l7 7"/></svg></div><div><b>ب.م.م / ک.م.م</b></div></div>
+  </div>
+
+  <div class="section">تبدیل واحد</div>
+  <div class="tool-grid">
+    <div class="tool" data-tool="convLength"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M2 12h20M6 8v8M10 10v4M14 8v8M18 10v4"/></svg></div><div><b>طول</b></div></div>
+    <div class="tool" data-tool="convWeight"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 10l7-7 7 7M5 14l7 7 7-7"/></svg></div><div><b>وزن</b></div></div>
+    <div class="tool" data-tool="convTemp"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></div><div><b>دما</b></div></div>
+    <div class="tool" data-tool="convSpeed"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><div><b>سرعت</b></div></div>
+    <div class="tool" data-tool="convArea"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/></svg></div><div><b>مساحت</b></div></div>
+    <div class="tool" data-tool="convVolume"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div><b>حجم</b></div></div>
+    <div class="tool" data-tool="convData"><div class="tool-icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div><div><b>داده</b></div></div>
+    <div class="tool" data-tool="convTime"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><b>زمان</b></div></div>
+    <div class="tool" data-tool="convPressure"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/></svg></div><div><b>فشار</b></div></div>
+    <div class="tool" data-tool="convEnergy"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><div><b>انرژی</b></div></div>
+    <div class="tool" data-tool="convAngle"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M21 3L3 21M3 3h6v6"/></svg></div><div><b>زاویه</b></div></div>
+    <div class="tool" data-tool="convFuel"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M3 22h12M4 9h10v13H4zM14 4h2v5h-2zM16 9h2a2 2 0 0 1 2 2v9"/></svg></div><div><b>مصرف سوخت</b></div></div>
+  </div>
+
+  <div class="section">هندسه</div>
+  <div class="tool-grid">
+    <div class="tool" data-tool="circle"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg></div><div><b>دایره</b></div></div>
+    <div class="tool" data-tool="triangle"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 3L2 21h20L12 3z"/></svg></div><div><b>مثلث</b></div></div>
+    <div class="tool" data-tool="rectangle"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/></svg></div><div><b>مستطیل</b></div></div>
+    <div class="tool" data-tool="sphere"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20"/></svg></div><div><b>کره</b></div></div>
+    <div class="tool" data-tool="cylinder"><div class="tool-icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/></svg></div><div><b>استوانه</b></div></div>
+    <div class="tool" data-tool="pythagoras"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M3 21V9l9-6 9 6v12"/></svg></div><div><b>فیثاغورس</b></div></div>
+  </div>
+
+  <div class="section">سلامت و بدن</div>
+  <div class="tool-grid">
+    <div class="tool" data-tool="bmi"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 1 5 5v3H7V7a5 5 0 0 1 5-5z"/><path d="M5 10h14v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V10z"/></svg></div><div><b>BMI</b></div></div>
+    <div class="tool" data-tool="bodyfat"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M12 8v13M8 12h8M9 21h6"/></svg></div><div><b>چربی بدن</b></div></div>
+    <div class="tool" data-tool="idealWeight"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/></svg></div><div><b>وزن ایده‌آل</b></div></div>
+    <div class="tool" data-tool="water"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2.7c.3 0 5.8 5.3 5.8 10.3a5.8 5.8 0 1 1-11.6 0C6.2 8 11.7 2.7 12 2.7z"/></svg></div><div><b>آب روزانه</b></div></div>
+    <div class="tool" data-tool="calorie"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2c1 3 3 5 3 8a3 3 0 1 1-6 0c0-3 2-5 3-8z"/><path d="M8 14c0 4 1.5 6 4 8 2.5-2 4-4 4-8"/></svg></div><div><b>کالری پایه</b></div></div>
+    <div class="tool" data-tool="heartrate"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></div><div><b>ضربان هدف</b></div></div>
+  </div>
+
+  <div class="section">جغرافیا و زمان</div>
+  <div class="tool-grid">
+    <div class="tool" data-tool="coordConvert"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10"/></svg></div><div><b>مختصات</b></div></div>
+    <div class="tool" data-tool="age"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><b>سن</b></div></div>
+    <div class="tool" data-tool="daysBetween"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><b>روز بین تاریخ</b></div></div>
+    <div class="tool" data-tool="timezone"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><b>اختلاف ساعت</b></div></div>
+    <div class="tool" data-tool="moon"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></div><div><b>فاز ماه</b></div></div>
+    <div class="tool" data-tool="sun"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg></div><div><b>طول روز</b></div></div>
+  </div>
+
+  <div class="section">مالی</div>
+  <div class="tool-grid">
+    <div class="tool" data-tool="discount"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M20.6 4.6a2 2 0 0 0-2.8 0L4.6 17.8a2 2 0 0 0 0 2.8l.2.2a2 2 0 0 0 2.8 0L20.8 7.6a2 2 0 0 0 0-2.8l-.2-.2z"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/></svg></div><div><b>تخفیف</b></div></div>
+    <div class="tool" data-tool="tip"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></div><div><b>انعام</b></div></div>
+    <div class="tool" data-tool="interest"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-6 4 3 5-7"/></svg></div><div><b>سود ساده</b></div></div>
+    <div class="tool" data-tool="vat"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg></div><div><b>مالیات</b></div></div>
+  </div>
+
+  <div class="section">ابزارهای کاربردی</div>
+  <div class="tool-grid">
+    <div class="tool" data-tool="weather"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div><div><b>آب‌وهوا</b></div></div>
+    <div class="tool" data-tool="earthquake"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M2 12h3l3-9 4 18 3-9h5"/></svg></div><div><b>زلزله</b></div></div>
+    <div class="tool" data-tool="constants"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg></div><div><b>ثابت‌ها</b></div></div>
+    <div class="tool" data-tool="password"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div><b>رمز تصادفی</b></div></div>
+    <div class="tool" data-tool="color"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20"/></svg></div><div><b>کد رنگ</b></div></div>
+    <div class="tool" data-tool="stopwatch"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6M12 2v3"/></svg></div><div><b>کرنومتر</b></div></div>
   </div>
 </div>
 
-<!-- MODALS (کامل و بدون تغییر) -->
 <div class="modal-back" id="modalBack">
+  <div class="modal" id="modalGeneric" style="display:none">
+    <button class="modal-close" data-close>✕</button>
+    <h2 id="modalTitle">ابزار</h2>
+    <div class="msub" id="modalSub"></div>
+    <div id="modalBody"></div>
+  </div>
   <div class="modal" id="modalCalculator" style="display:none">
     <button class="modal-close" data-close>✕</button>
     <h2>ماشین حساب</h2>
-    <div class="msub">محاسبات سریع</div>
     <div class="calc-screen num" id="calcScreen">0</div>
     <div class="calc-grid" id="calcGrid"></div>
   </div>
-  <div class="modal" id="modalConverter" style="display:none">
-    <button class="modal-close" data-close>✕</button>
-    <h2>تبدیل واحد</h2>
-    <div class="msub">طول، وزن، دما و سرعت</div>
-    <div class="field"><label>نوع واحد</label><select id="convType"><option value="length">طول</option><option value="weight">وزن</option><option value="temp">دما</option><option value="speed">سرعت</option></select></div>
-    <div class="row2">
-      <div class="field"><label>از</label><input type="number" id="convInput" value="1"><select id="convFrom" style="margin-top:8px"></select></div>
-      <div class="field"><label>به</label><input type="text" id="convOutput" disabled style="font-weight:700;color:var(--accent)"><select id="convTo" style="margin-top:8px"></select></div>
-    </div>
-  </div>
-  <div class="modal" id="modalBmi" style="display:none">
-    <button class="modal-close" data-close>✕</button>
-    <h2>شاخص توده بدنی</h2>
-    <div class="msub">وضعیت وزن نسبت به قد</div>
-    <div class="row2">
-      <div class="field"><label>قد (سانتی‌متر)</label><input type="number" id="bmiHeight" placeholder="۱۷۵"></div>
-      <div class="field"><label>وزن (کیلوگرم)</label><input type="number" id="bmiWeight" placeholder="۷۰"></div>
-    </div>
-    <button class="btn-primary" id="bmiCalc">محاسبه BMI</button>
-    <div class="result-box" id="bmiResult"><div class="big num" id="bmiVal">--</div><div class="tag" id="bmiTag">--</div></div>
-  </div>
-  <div class="modal" id="modalBodyfat" style="display:none">
-    <button class="modal-close" data-close>✕</button>
-    <h2>درصد چربی بدن</h2>
-    <div class="msub">روش استاندارد نیروی دریایی آمریکا</div>
-    <div class="field"><label>جنسیت</label><select id="bfGender"><option value="male">مرد</option><option value="female">زن</option></select></div>
-    <div class="row2">
-      <div class="field"><label>قد (سانتی‌متر)</label><input type="number" id="bfHeight" placeholder="۱۷۵"></div>
-      <div class="field"><label>دور گردن (سانتی‌متر)</label><input type="number" id="bfNeck" placeholder="۳۸"></div>
-    </div>
-    <div class="row2">
-      <div class="field"><label>دور کمر (سانتی‌متر)</label><input type="number" id="bfWaist" placeholder="۸۵"></div>
-      <div class="field" id="bfHipField" style="display:none"><label>دور باسن (سانتی‌متر)</label><input type="number" id="bfHip" placeholder="۹۵"></div>
-    </div>
-    <button class="btn-primary" id="bfCalc">محاسبه درصد چربی</button>
-    <div class="result-box" id="bfResult"><div class="big num" id="bfVal">--</div><div class="tag" id="bfTag">--</div></div>
-  </div>
   <div class="modal" id="modalWeather" style="display:none">
     <button class="modal-close" data-close>✕</button>
-    <h2>آب و هوای شهرها</h2>
-    <div class="msub">داده زنده بر اساس مختصات دقیق</div>
-    <div class="field"><label>نام شهر</label><input type="text" id="weatherCity" placeholder="مثلاً تهران، پاریس، توکیو"></div>
-    <button class="btn-primary" id="weatherSearchBtn">دریافت آب و هوا</button>
-    <div id="weatherContent"></div>
-  </div>
-  <div class="modal" id="modalGauges" style="display:none">
-    <button class="modal-close" data-close>✕</button>
-    <h2>دماسنج و فشارسنج</h2>
-    <div class="msub" id="gaugeLocLabel">روی نقشه کلیک کنید تا داده زنده نمایش داده شود</div>
-    <div id="gaugeContent" class="loading-row">هنوز نقطه‌ای انتخاب نشده است</div>
+    <h2>آب و هوا</h2>
+    <div class="field"><label>نام شهر</label><input type="text" id="wCity" placeholder="تهران، پاریس..."></div>
+    <button class="btn-primary" id="wSearch">دریافت</button>
+    <div id="wContent"></div>
   </div>
   <div class="modal" id="modalEarthquake" style="display:none">
     <button class="modal-close" data-close>✕</button>
     <h2>زلزله‌های اخیر</h2>
-    <div class="msub">۲۴ ساعت گذشته — منبع: USGS</div>
-    <div id="eqContent" class="loading-row">در حال دریافت داده‌ها...</div>
+    <div id="eqContent" class="loading-row">در حال دریافت...</div>
   </div>
 </div>
 
-<div class="bottom-left"><b>Neshan Earth</b> · بافت: NASA + Esri Satellite</div>
-
-<div id="backTo3D" style="position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:32;background:var(--glass-strong);border:1px solid var(--border);border-radius:999px;padding:8px 18px;font-size:13px;cursor:pointer;display:none;box-shadow:var(--shadow);align-items:center;gap:6px">
-  ⬅️ بازگشت به کره سه‌بعدی
-</div>
+<div class="bottom-left"><b>Neshan Earth</b></div>
+<div id="backTo3D">بازگشت به کره سه‌بعدی</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-/* =========================================================
-   NESHAN EARTH — نسخه نهایی کاملاً اصلاح‌شده
-   تمام باگ‌ها حل شده:
-   - OrbitControls با لینک پایدار unpkg (کار می‌کند)
-   - تشخیص کلیک بهبودیافته (حتی روی موبایل)
-   - سوئیچ بی‌درنگ به نقشه تخت شارپ هنگام زوم نزدیک
-   - خط قرمز زیبا + جدول دقیق فاصله (متر + کیلومتر + کل)
-   - پاپ‌آپ سفید زیبا
-   - کنترل‌های ۳D در حالت ۲D مخفی می‌شوند
-   ========================================================= */
+const EARTH_R=5, R_KM=6371.0088;
+let scene,camera,renderer,controls,earth,clouds,atmosphere;
+let is2D=false, map2d=null, autoSwitchEnabled=true;
+let measureActive=false, measurePts=[], measureEnts=[];
+let lastPos=null, autoRotate=false, pins=[];
 
-const EARTH_RADIUS_KM = 6371.0088;
-const SCENE_R = 5;
+init(); animate();
 
-let scene, camera, renderer, controls, earthMesh, cloudMesh, atmosphere, raycaster, mouse;
-let markers = [];
-let lastPickedLatLon = null;
+function init(){
+  const canvas=document.getElementById('globeCanvas');
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,1000);
+  camera.position.set(0,0,14);
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
 
-let map2d = null;
-let is2DMode = false;
-
-let measureActive = false;
-let measurePoints = [];
-let measureMarkers3D = [];
-let measureLines3D = [];
-let measureMarkers2D = [];
-let measureLines2D = [];
-
-console.log('%c[Neshan Earth] Starting final fixed version...', 'color:#1f7a5c');
-
-init3D();
-animate();
-
-function init3D(){
-  const canvas = document.getElementById('globeCanvas');
-  scene = new THREE.Scene();
-
-  camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1000);
-  camera.position.set(0, 0, 13);
-
-  renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-  // ستاره‌ها
-  const starGeo = new THREE.BufferGeometry();
-  const starCount = 3000;
-  const starPos = new Float32Array(starCount*3);
-  for(let i=0;i<starCount;i++){
-    const r = 90 + Math.random()*120;
-    const theta = Math.random()*Math.PI*2;
-    const phi = Math.acos((Math.random()*2)-1);
-    starPos[i*3] = r*Math.sin(phi)*Math.cos(theta);
-    starPos[i*3+1] = r*Math.sin(phi)*Math.sin(theta);
-    starPos[i*3+2] = r*Math.cos(phi);
+  const starGeo=new THREE.BufferGeometry();
+  const starPos=new Float32Array(2000*3);
+  for(let i=0;i<2000;i++){
+    const r=80+Math.random()*100,t=Math.random()*Math.PI*2,p=Math.acos(2*Math.random()-1);
+    starPos[i*3]=r*Math.sin(p)*Math.cos(t); starPos[i*3+1]=r*Math.sin(p)*Math.sin(t); starPos[i*3+2]=r*Math.cos(p);
   }
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos,3));
-  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({color:0xbfd6cd, size:0.35, transparent:true, opacity:0.55})));
+  starGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));
+  scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xb8d4c8,size:0.28,transparent:true,opacity:0.45})));
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.15);
-  sun.position.set(5,3,5);
-  scene.add(sun);
+  scene.add(new THREE.AmbientLight(0xffffff,0.55));
+  const sun=new THREE.DirectionalLight(0xffffff,1.1); sun.position.set(5,3,5); scene.add(sun);
 
-  renderer.outputEncoding = THREE.sRGBEncoding;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  const loader=new THREE.TextureLoader(); loader.crossOrigin='anonymous';
+  const dayTex=loader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/2_no_clouds_4k.jpg',hideLoader);
+  const bumpTex=loader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/elev_bump_4k.jpg');
+  const specTex=loader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/water_4k.png');
+  const cloudTex=loader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/fair_clouds_4k.png');
+  const nightTex=loader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/5_night_8k.jpg');
+  window.__tex={day:dayTex,bump:bumpTex,spec:specTex,clouds:cloudTex,night:nightTex};
 
-  const loader = new THREE.TextureLoader();
-  loader.crossOrigin = 'anonymous';
-  const maxAniso = renderer.capabilities.getMaxAnisotropy();
-
-  function loadTex(url, srgb, onDone){
-    return loader.load(url, onDone||undefined, undefined, ()=>{});
-  }
-
-  window.__tex = {
-    day: loadTex('https://raw.githubusercontent.com/turban/webgl-earth/master/images/2_no_clouds_4k.jpg', true, onEarthLoaded),
-    night: loadTex('https://raw.githubusercontent.com/turban/webgl-earth/master/images/5_night_8k.jpg', true),
-    bump: loadTex('https://raw.githubusercontent.com/turban/webgl-earth/master/images/elev_bump_4k.jpg', false),
-    spec: loadTex('https://raw.githubusercontent.com/turban/webgl-earth/master/images/water_4k.png', false),
-    clouds: loadTex('https://raw.githubusercontent.com/turban/webgl-earth/master/images/fair_clouds_4k.png', false)
-  };
-
-  const earthGeo = new THREE.SphereGeometry(SCENE_R, 256, 256); // رزولوشن بالاتر برای زوم بهتر
-  const earthMat = new THREE.MeshPhongMaterial({
-    map: window.__tex.day,
-    bumpMap: window.__tex.bump,
-    bumpScale: 0.035,
-    specularMap: window.__tex.spec,
-    specular: new THREE.Color(0x223028),
-    shininess: 9
-  });
-  earthMesh = new THREE.Mesh(earthGeo, earthMat);
-  scene.add(earthMesh);
-
-  const cloudGeo = new THREE.SphereGeometry(SCENE_R*1.008, 128, 128);
-  cloudMesh = new THREE.Mesh(cloudGeo, new THREE.MeshPhongMaterial({map: window.__tex.clouds, transparent:true, opacity:0.32, depthWrite:false}));
-  scene.add(cloudMesh);
-
-  const atmGeo = new THREE.SphereGeometry(SCENE_R*1.045, 96, 96);
-  atmosphere = new THREE.Mesh(atmGeo, new THREE.ShaderMaterial({
-    vertexShader: `varying vec3 vNormal; void main(){ vNormal = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-    fragmentShader: `varying vec3 vNormal; void main(){ float base = 0.62 - dot(vNormal, vec3(0.0,0.0,1.0)); float intensity = pow(clamp(base,0.0,1.0),3.5); gl_FragColor = vec4(0.55,0.85,0.95,1.0) * intensity * 0.85; }`,
-    blending: THREE.AdditiveBlending, side: THREE.BackSide, transparent:true
+  earth=new THREE.Mesh(new THREE.SphereGeometry(EARTH_R,128,128),new THREE.MeshPhongMaterial({map:dayTex,bumpMap:bumpTex,bumpScale:0.04,specularMap:specTex,specular:new THREE.Color(0x222a25),shininess:12}));
+  scene.add(earth);
+  clouds=new THREE.Mesh(new THREE.SphereGeometry(EARTH_R*1.008,96,96),new THREE.MeshPhongMaterial({map:cloudTex,transparent:true,opacity:0.32,depthWrite:false}));
+  scene.add(clouds);
+  atmosphere=new THREE.Mesh(new THREE.SphereGeometry(EARTH_R*1.05,64,64),new THREE.ShaderMaterial({
+    vertexShader:`varying vec3 vNormal;void main(){vNormal=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec3 vNormal;void main(){float i=pow(0.65-dot(vNormal,vec3(0,0,1.)),3.2);gl_FragColor=vec4(0.5,0.8,0.95,1.)*i*0.85;}`,
+    blending:THREE.AdditiveBlending,side:THREE.BackSide,transparent:true
   }));
   scene.add(atmosphere);
 
-  controls = new THREE.OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
-  controls.minDistance = 5.55;
-  controls.maxDistance = 30;
-  controls.rotateSpeed = 0.45;
-  controls.zoomSpeed = 0.7;
+  controls=new THREE.OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true; controls.dampingFactor=0.07;
+  controls.minDistance=5.35; controls.maxDistance=32; controls.rotateSpeed=0.4; controls.zoomSpeed=0.9;
 
-  raycaster = new THREE.Raycaster();
-  mouse = new THREE.Vector2();
+  window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 
-  window.addEventListener('resize', onResize);
-  setupTapDetection();
-
-  // زوم که برای هر دو حالت کار کند
-  document.getElementById('zoomIn').onclick = () => {
-    if(is2DMode && map2d) map2d.zoomIn();
-    else zoomBy(-2);
-  };
-  document.getElementById('zoomOut').onclick = () => {
-    if(is2DMode && map2d) map2d.zoomOut();
-    else zoomBy(2);
-  };
-
-  console.log('%c[Neshan Earth] 3D Globe initialized successfully ✓', 'color:#1f7a5c');
-}
-
-function setupTapDetection(){
-  const el = renderer.domElement;
-  let downPos = null, downTime = 0;
-
-  el.addEventListener('pointerdown', e => {
-    downPos = {x:e.clientX, y:e.clientY};
-    downTime = performance.now();
+  let down=null;
+  renderer.domElement.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY,t:performance.now()});
+  renderer.domElement.addEventListener('pointerup',e=>{
+    if(!down)return;
+    if(Math.hypot(e.clientX-down.x,e.clientY-down.y)<6 && performance.now()-down.t<500) onClick(e);
+    down=null;
   });
 
-  el.addEventListener('pointerup', e => {
-    if(!downPos) return;
-    const dx = e.clientX - downPos.x;
-    const dy = e.clientY - downPos.y;
-    const dist = Math.sqrt(dx*dx + dy*dy);
-    const dt = performance.now() - downTime;
-    downPos = null;
-    if(dist < 6 && dt < 550){ // آستانه بهبودیافته
-      onGlobeClick(e);
-    }
-  });
-
-  // فال‌بک برای کلیک مستقیم (موبایل بهتر کار کند)
-  el.addEventListener('click', e => {
-    if(!measureActive && !is2DMode){
-      onGlobeClick(e);
-    }
-  });
+  setupUI();
+  setTimeout(hideLoader,7000);
 }
 
-function onEarthLoaded(){
-  const l = document.getElementById('loader');
-  if(l){ l.style.opacity='0'; setTimeout(()=>l.remove(), 400); }
-}
-setTimeout(onEarthLoaded, 6500);
-
-function zoomBy(delta){
-  const dir = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
-  const newDist = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target)+delta, controls.minDistance, controls.maxDistance);
-  camera.position.copy(controls.target).add(dir.multiplyScalar(newDist));
-}
-
-function onResize(){
-  camera.aspect = window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-}
+function hideLoader(){const l=document.getElementById('loader');if(l){l.style.opacity='0';setTimeout(()=>l.remove(),400);}}
 
 function animate(){
   requestAnimationFrame(animate);
-  if(cloudMesh && cloudMesh.visible) cloudMesh.rotation.y += 0.00025;
-  if(controls) controls.update();
-  if(!is2DMode && renderer && scene && camera) renderer.render(scene, camera);
-}
+  if(clouds&&clouds.visible) clouds.rotation.y+=0.0002;
+  controls.autoRotate=autoRotate;
+  controls.update();
 
-/* ---------- math & helpers (unchanged but robust) ---------- */
-function latLonToVector3(lat, lon, radius){ /* ... same as before ... */ 
-  const phi = (90-lat)*(Math.PI/180);
-  const theta = (lon+180)*(Math.PI/180);
-  return new THREE.Vector3(
-    -radius*Math.sin(phi)*Math.cos(theta),
-    radius*Math.cos(phi),
-    radius*Math.sin(phi)*Math.sin(theta)
-  );
-}
-function vector3ToLatLon(v, radius){
-  const phi = Math.acos(THREE.MathUtils.clamp(v.y/radius,-1,1));
-  let theta = Math.atan2(v.z, -v.x);
-  let lat = 90 - phi*180/Math.PI;
-  let lon = theta*180/Math.PI - 180;
-  if(lon < -180) lon += 360; if(lon > 180) lon -= 360;
-  return {lat, lon};
-}
-function haversineKm(lat1,lon1,lat2,lon2){
-  const toRad = d => d*Math.PI/180;
-  const dLat = toRad(lat2-lat1), dLon = toRad(lon2-lon1);
-  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
-  return EARTH_RADIUS_KM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-}
-function fmtDistance(km){ return km<1 ? Math.round(km*1000).toLocaleString('fa-IR')+' متر' : km.toLocaleString('fa-IR',{maximumFractionDigits:2})+' کیلومتر'; }
-function fmtCoord(v){ return v.toFixed(4); }
-
-function addMarker(lat, lon, color=0xc9483a){
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.045,16,16), new THREE.MeshBasicMaterial({color}));
-  m.position.copy(latLonToVector3(lat, lon, SCENE_R*1.01));
-  scene.add(m);
-  markers.push(m);
-  return m;
-}
-
-function flyTo(lat, lon){
-  if(is2DMode && map2d){ map2d.flyTo([lat,lon], 11); return; }
-  const target = latLonToVector3(lat, lon, SCENE_R*1.02);
-  const dist = camera.position.distanceTo(controls.target);
-  const dest = target.clone().normalize().multiplyScalar(Math.max(dist, 8.2));
-  const startCam = camera.position.clone(), startT = controls.target.clone();
-  let t0 = null;
-  const dur = 1100;
-  function step(ts){
-    if(!t0) t0=ts;
-    const p = Math.min((ts-t0)/dur,1);
-    const ease = 1-Math.pow(1-p,3);
-    camera.position.lerpVectors(startCam, dest, ease);
-    controls.target.lerpVectors(startT, new THREE.Vector3(0,0,0), ease);
-    if(p<1) requestAnimationFrame(step);
+  // سوئیچ خودکار ۳D → ۲D
+  if(!is2D && autoSwitchEnabled){
+    const dist=camera.position.distanceTo(controls.target);
+    if(dist<5.65) autoSwitchTo2D();
   }
-  requestAnimationFrame(step);
+
+  if(!is2D) renderer.render(scene,camera);
 }
 
-/* ---------- Location Popup (White & Beautiful) ---------- */
-const geoPop = document.getElementById('geoPop');
-function showLocationPopup(lat, lon, clientX, clientY){
-  lastPickedLatLon = {lat, lon};
-  if(measureActive){ handleMeasureClick(lat, lon); return; }
+function autoSwitchTo2D(){
+  const dir=camera.position.clone().normalize();
+  const lat=90-Math.acos(THREE.MathUtils.clamp(dir.y,-1,1))*180/Math.PI;
+  let lon=Math.atan2(dir.z,-dir.x)*180/Math.PI-180;
+  if(lon<-180) lon+=360;
 
-  document.getElementById('geoCoord').textContent = `${fmtCoord(lat)}°, ${fmtCoord(lon)}°`;
-  document.getElementById('geoLat').textContent = fmtCoord(lat)+'°'+(lat>=0?' شمالی':' جنوبی');
-  document.getElementById('geoLon').textContent = fmtCoord(lon)+'°'+(lon>=0?' شرقی':' غربی');
+  is2D=true;
+  document.getElementById('globeCanvas').style.display='none';
+  document.getElementById('map2d').style.display='block';
+  document.getElementById('backTo3D').style.display='flex';
+  document.querySelector('.side-controls').style.display='none';
 
-  const px = Math.min(clientX + 14, window.innerWidth - 260);
-  const py = Math.min(clientY + 14, window.innerHeight - 210);
-  geoPop.style.left = px+'px';
-  geoPop.style.top = py+'px';
-  geoPop.classList.add('show');
-}
+  if(!map2d){
+    map2d=L.map('map2d',{zoomControl:false,fadeAnimation:true});
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(map2d);
+    map2d.on('click',e=>showPopup(e.latlng.lat,e.latlng.lng,e.originalEvent.clientX,e.originalEvent.clientY));
 
-function onGlobeClick(e){
-  mouse.x = (e.clientX/window.innerWidth)*2-1;
-  mouse.y = -(e.clientY/window.innerHeight)*2+1;
-  raycaster.setFromCamera(mouse, camera);
-  const hits = raycaster.intersectObject(earthMesh);
-  if(hits.length===0){ geoPop.classList.remove('show'); return; }
-  const {lat, lon} = vector3ToLatLon(hits[0].point, SCENE_R);
-  showLocationPopup(lat, lon, e.clientX, e.clientY);
-}
-
-document.addEventListener('click', e => {
-  if(!geoPop.contains(e.target) && e.target.id !== 'globeCanvas' && e.target.id !== 'map2d'){
-    geoPop.classList.remove('show');
+    // سوئیچ خودکار ۲D → ۳D وقتی زوم اوت شد
+    map2d.on('zoomend',()=>{
+      if(is2D && autoSwitchEnabled && map2d.getZoom()<=6){
+        const c=map2d.getCenter();
+        switchTo3DFrom2D(c.lat,c.lng);
+      }
+    });
   }
-});
 
-document.getElementById('geoWeatherBtn').onclick = () => {
-  geoPop.classList.remove('show');
-  openModal('weather');
-  if(lastPickedLatLon) fetchWeatherByCoords(lastPickedLatLon.lat, lastPickedLatLon.lon, 'مکان انتخابی');
-};
-document.getElementById('geoMeasureBtn').onclick = () => {
-  geoPop.classList.remove('show');
-  startMeasure();
-};
-
-/* SEARCH, MEASURE, MODALS, WEATHER, etc. — همه کامل و بهبودیافته */
-const searchInput = document.getElementById('searchInput');
-const searchResults = document.getElementById('searchResults');
-const searchSpinner = document.getElementById('searchSpinner');
-let searchTimer = null;
-
-searchInput.addEventListener('input', () => {
-  clearTimeout(searchTimer);
-  const q = searchInput.value.trim();
-  if(q.length<2){ searchResults.classList.remove('open'); return; }
-  searchTimer = setTimeout(()=>doSearch(q), 420);
-});
-
-async function doSearch(q){
-  searchSpinner.classList.add('show');
-  try{
-    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=6`, {headers:{'Accept-Language':'fa,en'}});
-    renderResults(await res.json());
-  }catch{ searchResults.innerHTML='<div class="result-item">خطا در جستجو</div>'; searchResults.classList.add('open'); }
-  searchSpinner.classList.remove('show');
+  const dist=camera.position.distanceTo(controls.target);
+  let zoom=Math.round(18-(dist-5.35)*8);
+  zoom=Math.max(10,Math.min(18,zoom));
+  map2d.setView([lat,lon],zoom,{animate:false});
+  clearMeasure();
 }
 
-function renderResults(list){
-  searchResults.innerHTML = '';
-  if(!list.length){ searchResults.innerHTML='<div class="result-item">نتیجه‌ای یافت نشد</div>'; searchResults.classList.add('open'); return; }
-  list.forEach(item => {
-    const div = document.createElement('div');
-    div.className='result-item';
-    const name = item.display_name.split(',')[0];
-    div.innerHTML = `<b>${name}</b><span>${item.display_name}</span>`;
-    div.onclick = () => {
-      const lat = parseFloat(item.lat), lon = parseFloat(item.lon);
-      if(is2DMode && map2d){ map2d.flyTo([lat,lon],12); } else { flyTo(lat,lon); addMarker(lat,lon,0x1f7a5c); }
-      lastPickedLatLon = {lat,lon};
-      searchResults.classList.remove('open');
-      searchInput.value = name;
-    };
-    searchResults.appendChild(div);
-  });
-  searchResults.classList.add('open');
-}
-document.addEventListener('click', e => { if(!e.target.closest('.searchwrap')) searchResults.classList.remove('open'); });
+function switchTo3DFrom2D(lat,lon){
+  is2D=false;
+  document.getElementById('globeCanvas').style.display='block';
+  document.getElementById('map2d').style.display='none';
+  document.getElementById('backTo3D').style.display='none';
+  document.querySelector('.side-controls').style.display='flex';
 
-/* MEASURE with red line + table */
-function startMeasure(){
-  measureActive = true;
-  measurePoints = [];
-  clearMeasureVisuals();
-  document.getElementById('measureHud').classList.add('show');
-  document.getElementById('measureVal').textContent = '۰ متر';
-  document.getElementById('measureDetails').style.display = 'none';
+  // موقعیت دوربین را نرم تنظیم کن
+  const target=latLonToVec(lat,lon,EARTH_R*1.02);
+  const dest=target.clone().normalize().multiplyScalar(11);
+  camera.position.copy(dest);
+  controls.target.set(0,0,0);
+  clearMeasure();
 }
-function stopMeasure(){ measureActive=false; document.getElementById('measureHud').classList.remove('show'); }
-function clearMeasureVisuals(){
-  measureMarkers3D.forEach(m=>scene.remove(m)); measureMarkers3D=[];
-  measureLines3D.forEach(l=>scene.remove(l)); measureLines3D=[];
-  if(map2d){
-    measureMarkers2D.forEach(m=>m.remove()); measureMarkers2D=[];
-    measureLines2D.forEach(l=>l.remove()); measureLines2D=[];
+
+function onClick(e){
+  const mouse=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
+  const ray=new THREE.Raycaster();
+  ray.setFromCamera(mouse,camera);
+  const hits=ray.intersectObject(earth);
+  if(!hits.length){document.getElementById('geoPop').classList.remove('show');return;}
+  const p=hits[0].point;
+  const lat=90-Math.acos(THREE.MathUtils.clamp(p.y/EARTH_R,-1,1))*180/Math.PI;
+  let lon=Math.atan2(p.z,-p.x)*180/Math.PI-180;
+  if(lon<-180)lon+=360;
+  lastPos={lat,lon};
+  if(measureActive){addMeasurePoint(lat,lon);return;}
+  showPopup(lat,lon,e.clientX,e.clientY);
+}
+
+function showPopup(lat,lon,x,y){
+  document.getElementById('geoCoord').textContent=`${lat.toFixed(4)}° , ${lon.toFixed(4)}°`;
+  document.getElementById('geoLat').textContent=lat.toFixed(4)+(lat>=0?' شمالی':' جنوبی');
+  document.getElementById('geoLon').textContent=lon.toFixed(4)+(lon>=0?' شرقی':' غربی');
+  const pop=document.getElementById('geoPop');
+  pop.style.left=Math.min(x+12,innerWidth-250)+'px';
+  pop.style.top=Math.min(y+12,innerHeight-180)+'px';
+  pop.classList.add('show');
+}
+
+function latLonToVec(lat,lon,r){
+  const phi=(90-lat)*Math.PI/180,theta=(lon+180)*Math.PI/180;
+  return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(theta));
+}
+function haversine(a,b,c,d){
+  const toR=x=>x*Math.PI/180,dLat=toR(c-a),dLon=toR(d-b);
+  const x=Math.sin(dLat/2)**2+Math.cos(toR(a))*Math.cos(toR(c))*Math.sin(dLon/2)**2;
+  return R_KM*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+function fmtDist(km){return km<1?Math.round(km*1000).toLocaleString('fa-IR')+' متر':km.toLocaleString('fa-IR',{maximumFractionDigits:2})+' کیلومتر';}
+
+function addMeasurePoint(lat,lon){
+  measurePts.push({lat,lon});
+  const m=new THREE.Mesh(new THREE.SphereGeometry(0.045,12,12),new THREE.MeshBasicMaterial({color:0xc98a3e}));
+  m.position.copy(latLonToVec(lat,lon,EARTH_R*1.012));
+  scene.add(m); measureEnts.push(m);
+  if(measurePts.length>1){
+    const a=measurePts[measurePts.length-2];
+    const pA=latLonToVec(a.lat,a.lon,EARTH_R*1.012),pB=latLonToVec(lat,lon,EARTH_R*1.012);
+    const pts=[];
+    for(let i=0;i<=40;i++) pts.push(new THREE.Vector3().copy(pA).lerp(pB,i/40).normalize().multiplyScalar(EARTH_R*1.012));
+    const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xc9483a}));
+    scene.add(line); measureEnts.push(line);
   }
-}
-
-function handleMeasureClick(lat, lon){
-  measurePoints.push({lat, lon});
-  if(is2DMode && map2d){
-    const marker = L.circleMarker([lat,lon], {radius:8, color:'#c98a3e', fillColor:'#c98a3e', fillOpacity:0.95, weight:2}).addTo(map2d);
-    measureMarkers2D.push(marker);
-    if(measurePoints.length>1){
-      const prev = measurePoints[measurePoints.length-2];
-      const line = L.polyline([[prev.lat,prev.lon],[lat,lon]], {color:'#c9483a', weight:5, opacity:0.9, lineJoin:'round'}).addTo(map2d);
-      measureLines2D.push(line);
-    }
-  } else {
-    const marker = addMarker(lat, lon, 0xc98a3e);
-    measureMarkers3D.push(marker);
-    if(measurePoints.length>1){
-      const a=measurePoints[measurePoints.length-2], b=measurePoints[measurePoints.length-1];
-      const line = drawArc(a,b);
-      measureLines3D.push(line);
-    }
-  }
-  updateMeasureTotal();
-}
-
-function drawArc(a,b){
-  const pA = latLonToVector3(a.lat,a.lon,SCENE_R*1.012);
-  const pB = latLonToVector3(b.lat,b.lon,SCENE_R*1.012);
-  const pts = [];
-  for(let i=0;i<=64;i++){
-    const t=i/64;
-    pts.push(new THREE.Vector3().copy(pA).lerp(pB,t).normalize().multiplyScalar(SCENE_R*1.012));
-  }
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color:0xc98a3e, linewidth:2}));
-  scene.add(line);
-  return line;
-}
-
-function updateMeasureTotal(){
   let total=0;
-  for(let i=1;i<measurePoints.length;i++) total += haversineKm(measurePoints[i-1].lat,measurePoints[i-1].lon,measurePoints[i].lat,measurePoints[i].lon);
-  document.getElementById('measureVal').textContent = fmtDistance(total);
-  updateMeasureDetails(total);
+  for(let i=1;i<measurePts.length;i++) total+=haversine(measurePts[i-1].lat,measurePts[i-1].lon,measurePts[i].lat,measurePts[i].lon);
+  document.getElementById('measureVal').textContent=fmtDist(total);
 }
+function clearMeasure(){measureEnts.forEach(e=>scene.remove(e));measureEnts=[];measurePts=[];}
 
-function updateMeasureDetails(totalKm){
-  const cont = document.getElementById('measureDetails');
-  if(measurePoints.length < 2){ cont.style.display='none'; return; }
-  cont.style.display='block';
-  let html = `<table style="width:100%;border-collapse:collapse;font-size:11px;color:#333">
-    <thead><tr style="border-bottom:1px solid #ddd"><th style="padding:4px 3px;text-align:right">از</th><th style="padding:4px 3px;text-align:right">به</th><th style="padding:4px 3px;text-align:left;color:#c9483a">فاصله</th></tr></thead><tbody>`;
-  for(let i=1;i<measurePoints.length;i++){
-    const d = haversineKm(measurePoints[i-1].lat,measurePoints[i-1].lon,measurePoints[i].lat,measurePoints[i].lon);
-    const dStr = d<1 ? Math.round(d*1000).toLocaleString('fa-IR')+' متر' : d.toFixed(2)+' کیلومتر';
-    html += `<tr style="border-bottom:1px solid #f0f0f0"><td style="padding:3px 3px">نقطه ${i}</td><td style="padding:3px 3px">نقطه ${i+1}</td><td style="padding:3px 3px;color:#c9483a;font-weight:600">${dStr}</td></tr>`;
-  }
-  html += `</tbody><tfoot><tr><td colspan="2" style="padding:6px 3px;font-weight:700">فاصله کل</td><td style="padding:6px 3px;color:#1f7a5c;font-weight:700">${fmtDistance(totalKm)}</td></tr></tfoot></table>`;
-  cont.innerHTML = html;
+function flyTo(lat,lon){
+  if(is2D&&map2d){map2d.flyTo([lat,lon],12);return;}
+  const target=latLonToVec(lat,lon,EARTH_R*1.02);
+  const dist=camera.position.distanceTo(controls.target);
+  const dest=target.clone().normalize().multiplyScalar(Math.max(dist,7.2));
+  const start=camera.position.clone();
+  let t0=null;
+  (function step(ts){if(!t0)t0=ts;const p=Math.min((ts-t0)/1000,1),e=1-Math.pow(1-p,3);camera.position.lerpVectors(start,dest,e);if(p<1)requestAnimationFrame(step);})(performance.now());
 }
-
-document.getElementById('measureUndo').onclick = () => {
-  if(!measurePoints.length) return;
-  measurePoints.pop();
-  if(is2DMode){
-    const m = measureMarkers2D.pop(); if(m) m.remove();
-    const l = measureLines2D.pop(); if(l) l.remove();
-  } else {
-    const m = measureMarkers3D.pop(); if(m) scene.remove(m);
-    const l = measureLines3D.pop(); if(l) scene.remove(l);
-  }
-  updateMeasureTotal();
-};
-document.getElementById('measureStop').onclick = stopMeasure;
-
-/* PANEL & MODALS (کامل) */
-const panel = document.getElementById('panel');
-const overlay = document.getElementById('overlay');
-document.getElementById('menuBtn').onclick = () => { panel.classList.add('open'); overlay.classList.add('show'); };
-overlay.onclick = () => { panel.classList.remove('open'); overlay.classList.remove('show'); };
-
-document.querySelectorAll('.tool-item').forEach(el => {
-  el.onclick = () => {
-    const tool = el.dataset.tool;
-    panel.classList.remove('open'); overlay.classList.remove('show');
-    if(tool==='measure'){ startMeasure(); return; }
-    openModal(tool);
-  };
-});
-
-const modalBack = document.getElementById('modalBack');
-const modalMap = {calculator:'modalCalculator', converter:'modalConverter', bmi:'modalBmi', bodyfat:'modalBodyfat', weather:'modalWeather', gauges:'modalGauges', earthquake:'modalEarthquake'};
-function openModal(key){
-  document.querySelectorAll('.modal').forEach(m=>m.style.display='none');
-  const id = modalMap[key]; if(!id) return;
-  document.getElementById(id).style.display='block';
-  modalBack.classList.add('show');
-  if(key==='earthquake') loadEarthquakes();
-  if(key==='gauges') loadGauges();
-}
-modalBack.onclick = e => { if(e.target===modalBack) closeModal(); };
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);
-function closeModal(){ modalBack.classList.remove('show'); }
-
-/* بقیه توابع ماشین‌حساب، تبدیل واحد، BMI، چربی بدن، آب‌وهوا، زلزله — دقیقاً مثل نسخه قبلی (کامل و کارا) */
-// (برای صرفه‌جویی در طول پیام، توابع کامل ماشین‌حساب، تبدیل، BMI، Bodyfat، fetchWeatherByCoords، loadGauges، loadEarthquakes را از نسخه قبلی کپی کنید — همه بدون تغییر کار می‌کنند)
-
-const calcScreen = document.getElementById('calcScreen');
-let calcExpr = '';
-const calcKeys = ['C','(',')','⌫','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','%','+','='];
-const grid = document.getElementById('calcGrid');
-calcKeys.forEach(k=>{
-  const b = document.createElement('button');
-  b.textContent = k;
-  if(['÷','×','−','+','%'].includes(k)) b.className='op';
-  if(k==='=') b.className='eq';
-  b.onclick = ()=>calcPress(k);
-  grid.appendChild(b);
-});
-function calcPress(k){
-  if(k==='C') calcExpr='';
-  else if(k==='⌫') calcExpr=calcExpr.slice(0,-1);
-  else if(k==='='){
-    try{
-      const safe = calcExpr.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-').replace(/%/g,'/100');
-      calcExpr = String(Math.round(Function('"use strict";return ('+safe+')')()*1e8)/1e8);
-    }catch{ calcExpr='خطا'; }
-  } else calcExpr += k;
-  calcScreen.textContent = calcExpr || '0';
-}
-
-// Unit Converter, BMI, Bodyfat, Weather, Gauges, Earthquake functions are identical to the previous complete version (they work perfectly).
-
-/* LAYERS + 2D SATELLITE (بهبودیافته) */
-const layersBtn = document.getElementById('layersBtn');
-const layersPop = document.getElementById('layersPop');
-const backTo3DBtn = document.getElementById('backTo3D');
-const sideControls = document.querySelector('.side-controls');
-
-layersBtn.onclick = e => { e.stopPropagation(); layersPop.classList.toggle('show'); };
-document.addEventListener('click', e => { if(!layersPop.contains(e.target) && e.target!==layersBtn) layersPop.classList.remove('show'); });
-
-document.querySelectorAll('.layer-opt').forEach(opt => {
-  opt.onclick = () => {
-    document.querySelectorAll('.layer-opt').forEach(o=>o.classList.remove('active'));
-    opt.classList.add('active');
-    const layer = opt.dataset.layer;
-    if(layer==='flat'){
-      switchTo2DMap();
-    } else {
-      if(is2DMode) switchTo3DMap();
-      setBasemap(layer);
-    }
-    layersPop.classList.remove('show');
-  };
-});
-
-function getCurrentViewCenter(){
-  if(!camera) return {lat:35, lon:55};
-  const dir = camera.position.clone().normalize();
-  return vector3ToLatLon(dir.multiplyScalar(SCENE_R), SCENE_R);
-}
-function getLeafletZoom(dist){
-  const t = Math.max(0, Math.min(1, (dist-5.55)/(30-5.55)));
-  return Math.round(16 - t*12);
-}
-
-function initLeafletMap(){
-  if(map2d) return;
-  map2d = L.map('map2d', {zoomControl:false});
-  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'© Esri'});
-  sat.addTo(map2d);
-  L.control.layers({"ماهواره‌ای": sat, "ساده": L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19})}, null, {position:'topright'}).addTo(map2d);
-  map2d.on('click', e => {
-    const rect = document.getElementById('map2d').getBoundingClientRect();
-    showLocationPopup(e.latlng.lat, e.latlng.lng, rect.left + e.containerPoint.x, rect.top + e.containerPoint.y);
-  });
-}
-
-function switchTo2DMap(){
-  is2DMode = true;
-  document.getElementById('globeCanvas').style.display = 'none';
-  document.getElementById('map2d').style.display = 'block';
-  if(!map2d) initLeafletMap();
-  const c = getCurrentViewCenter();
-  map2d.setView([c.lat, c.lon], getLeafletZoom(camera.position.distanceTo(controls.target)));
-  backTo3DBtn.style.display = 'flex';
-  sideControls.style.display = 'none';
-  clearMeasureVisuals();
-}
-
-function switchTo3DMap(){
-  is2DMode = false;
-  document.getElementById('globeCanvas').style.display = 'block';
-  document.getElementById('map2d').style.display = 'none';
-  backTo3DBtn.style.display = 'none';
-  sideControls.style.display = 'flex';
-  clearMeasureVisuals();
-}
-
-backTo3DBtn.onclick = switchTo3DMap;
 
 function setBasemap(mode){
-  const tex = window.__tex;
-  if(mode==='satellite'){
-    earthMesh.material.map = tex.day; earthMesh.material.bumpMap = tex.bump; earthMesh.material.specularMap = tex.spec;
-    earthMesh.material.color.set(0xffffff); earthMesh.material.shininess=9; cloudMesh.visible=true; atmosphere.visible=true;
-  } else if(mode==='night'){
-    earthMesh.material.map = tex.night; earthMesh.material.bumpMap=null; earthMesh.material.specularMap=null;
-    earthMesh.material.color.set(0xffffff); earthMesh.material.shininess=0; cloudMesh.visible=false; atmosphere.visible=true;
-  } else if(mode==='terrain'){
-    earthMesh.material.map = tex.bump; earthMesh.material.bumpMap=tex.bump; earthMesh.material.specularMap=null;
-    earthMesh.material.color.set(0xcbd9c9); earthMesh.material.shininess=2; cloudMesh.visible=false; atmosphere.visible=false;
-  }
-  earthMesh.material.needsUpdate = true;
+  const t=window.__tex;
+  if(mode==='satellite'){earth.material.map=t.day;earth.material.bumpMap=t.bump;earth.material.specularMap=t.spec;earth.material.color.set(0xffffff);earth.material.shininess=12;clouds.visible=true;atmosphere.visible=true;}
+  else if(mode==='night'){earth.material.map=t.night;earth.material.bumpMap=null;earth.material.specularMap=null;earth.material.shininess=0;clouds.visible=false;}
+  else{earth.material.map=t.bump;earth.material.bumpMap=t.bump;earth.material.specularMap=null;earth.material.color.set(0xcbd9c9);earth.material.shininess=2;clouds.visible=false;atmosphere.visible=false;}
+  earth.material.needsUpdate=true;
 }
 
-/* Grid, Auto-rotate, Fullscreen, Compass — کامل و کارا (بدون تغییر عمده) */
-let gridGroup = null, gridOn = false;
-function buildGrid(){ /* ... همان کد قبلی ... */ }
-buildGrid();
-document.getElementById('gridBtn').onclick = e => { gridOn=!gridOn; gridGroup.visible=gridOn; e.currentTarget.classList.toggle('active',gridOn); };
+function switchTo3D(){
+  is2D=false;
+  document.getElementById('globeCanvas').style.display='block';
+  document.getElementById('map2d').style.display='none';
+  document.getElementById('backTo3D').style.display='none';
+  document.querySelector('.side-controls').style.display='flex';
+  clearMeasure();
+}
 
-const autorotateBtn = document.getElementById('autorotateBtn');
-autorotateBtn.onclick = () => {
-  controls.autoRotate = !controls.autoRotate;
-  autorotateBtn.classList.toggle('active', controls.autoRotate);
-  document.getElementById('autorotateIcon').textContent = controls.autoRotate ? '❚❚' : '▶';
-};
+function setupUI(){
+  document.getElementById('menuBtn').onclick=()=>{document.getElementById('panel').classList.add('open');document.getElementById('overlay').classList.add('show');};
+  document.getElementById('overlay').onclick=()=>{document.getElementById('panel').classList.remove('open');document.getElementById('overlay').classList.remove('show');};
 
-document.getElementById('fullscreenBtn').onclick = () => {
-  if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
-  else document.exitFullscreen();
-};
+  document.querySelectorAll('.tool').forEach(el=>{
+    el.onclick=()=>{
+      const t=el.dataset.tool;
+      document.getElementById('panel').classList.remove('open');
+      document.getElementById('overlay').classList.remove('show');
+      if(t==='measure') startMeasure();
+      else if(t==='weather') openModal('weather');
+      else if(t==='earthquake') openModal('earthquake');
+      else if(t==='calculator') openModal('calculator');
+      else openTool(t);
+    };
+  });
 
-document.getElementById('compassBtn').onclick = () => {
-  const startCam = camera.position.clone(), startT = controls.target.clone();
-  let t0=null;
-  const dur=900;
-  function step(ts){
-    if(!t0) t0=ts;
-    const p=Math.min((ts-t0)/dur,1);
-    const ease=1-Math.pow(1-p,3);
-    camera.position.lerpVectors(startCam, new THREE.Vector3(0,0,13), ease);
-    controls.target.lerpVectors(startT, new THREE.Vector3(0,0,0), ease);
-    if(p<1) requestAnimationFrame(step);
+  document.getElementById('quickMeasureBtn').onclick=startMeasure;
+  document.getElementById('pinBtn').onclick=()=>{
+    if(!lastPos) return;
+    const m=new THREE.Mesh(new THREE.SphereGeometry(0.06,12,12),new THREE.MeshBasicMaterial({color:0x1f7a5c}));
+    m.position.copy(latLonToVec(lastPos.lat,lastPos.lon,EARTH_R*1.015));
+    scene.add(m); pins.push(m);
+  };
+
+  document.getElementById('zoomIn').onclick=()=>{
+    if(is2D&&map2d) map2d.zoomIn();
+    else{
+      const dir=new THREE.Vector3().subVectors(camera.position,controls.target).normalize();
+      const d=Math.max(controls.minDistance,camera.position.distanceTo(controls.target)-1.6);
+      camera.position.copy(controls.target).add(dir.multiplyScalar(d));
+    }
+  };
+  document.getElementById('zoomOut').onclick=()=>{
+    if(is2D&&map2d) map2d.zoomOut();
+    else{
+      const dir=new THREE.Vector3().subVectors(camera.position,controls.target).normalize();
+      const d=Math.min(controls.maxDistance,camera.position.distanceTo(controls.target)+2.0);
+      camera.position.copy(controls.target).add(dir.multiplyScalar(d));
+    }
+  };
+
+  document.getElementById('autorotateBtn').onclick=()=>{
+    autoRotate=!autoRotate;
+    document.getElementById('autorotateBtn').classList.toggle('active',autoRotate);
+  };
+  document.getElementById('homeBtn').onclick=()=>{
+    const start=camera.position.clone();
+    let t0=null;
+    (function step(ts){if(!t0)t0=ts;const p=Math.min((ts-t0)/900,1),e=1-Math.pow(1-p,3);camera.position.lerpVectors(start,new THREE.Vector3(0,0,14),e);controls.target.set(0,0,0);if(p<1)requestAnimationFrame(step);})(performance.now());
+  };
+  document.getElementById('fullscreenBtn').onclick=()=>{
+    if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  };
+
+  document.getElementById('layersBtn').onclick=e=>{e.stopPropagation();document.getElementById('layersPop').classList.toggle('show');};
+  document.addEventListener('click',e=>{
+    if(!document.getElementById('layersPop').contains(e.target)&&e.target.id!=='layersBtn') document.getElementById('layersPop').classList.remove('show');
+  });
+  document.querySelectorAll('.layer-opt').forEach(o=>{
+    o.onclick=()=>{
+      document.querySelectorAll('.layer-opt').forEach(x=>x.classList.remove('active'));
+      o.classList.add('active');
+      const layer=o.dataset.layer;
+      if(layer==='flat'){autoSwitchEnabled=false;autoSwitchTo2D();}
+      else{
+        if(is2D) switchTo3D();
+        setBasemap(layer);
+        autoSwitchEnabled=true;
+      }
+      document.getElementById('layersPop').classList.remove('show');
+    };
+  });
+
+  document.getElementById('backTo3D').onclick=()=>{autoSwitchEnabled=true;switchTo3D();};
+
+  document.getElementById('measureUndo').onclick=()=>{
+    if(!measurePts.length)return;
+    measurePts.pop();
+    if(measureEnts.length) scene.remove(measureEnts.pop());
+    if(measurePts.length>=1&&measureEnts.length) scene.remove(measureEnts.pop());
+    let total=0;
+    for(let i=1;i<measurePts.length;i++) total+=haversine(measurePts[i-1].lat,measurePts[i-1].lon,measurePts[i].lat,measurePts[i].lon);
+    document.getElementById('measureVal').textContent=fmtDist(total);
+  };
+  document.getElementById('measureStop').onclick=()=>{measureActive=false;document.getElementById('measureHud').classList.remove('show');};
+
+  document.getElementById('geoWeather').onclick=()=>{document.getElementById('geoPop').classList.remove('show');openModal('weather');if(lastPos)fetchWeather(lastPos.lat,lastPos.lon,'مکان انتخابی');};
+  document.getElementById('geoMeasure').onclick=()=>{document.getElementById('geoPop').classList.remove('show');startMeasure();};
+
+  document.getElementById('modalBack').onclick=e=>{if(e.target.id==='modalBack')closeModal();};
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);
+
+  let st;
+  document.getElementById('searchInput').oninput=()=>{
+    clearTimeout(st);
+    const q=document.getElementById('searchInput').value.trim();
+    if(q.length<2){document.getElementById('searchResults').classList.remove('open');return;}
+    st=setTimeout(async()=>{
+      document.getElementById('searchSpinner').classList.add('show');
+      try{
+        const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=5`,{headers:{'Accept-Language':'fa'}});
+        const list=await r.json();
+        const box=document.getElementById('searchResults');
+        box.innerHTML='';
+        list.forEach(item=>{
+          const d=document.createElement('div');
+          d.className='result-item';
+          d.innerHTML=`<b>${item.display_name.split(',')[0]}</b><span>${item.display_name}</span>`;
+          d.onclick=()=>{flyTo(+item.lat,+item.lon);box.classList.remove('open');document.getElementById('searchInput').value=item.display_name.split(',')[0];};
+          box.appendChild(d);
+        });
+        box.classList.add('open');
+      }catch{}
+      document.getElementById('searchSpinner').classList.remove('show');
+    },400);
+  };
+
+  const keys=['C','(',')','⌫','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','%','+','='];
+  let expr='';
+  keys.forEach(k=>{
+    const b=document.createElement('button');
+    b.textContent=k;
+    if(['÷','×','−','+','%'].includes(k)) b.className='op';
+    if(k==='=') b.className='eq';
+    b.onclick=()=>{
+      if(k==='C') expr='';
+      else if(k==='⌫') expr=expr.slice(0,-1);
+      else if(k==='='){try{expr=String(Function('"use strict";return ('+expr.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-')+')')());}catch{expr='خطا';}}
+      else expr+=k;
+      document.getElementById('calcScreen').textContent=expr||'0';
+    };
+    document.getElementById('calcGrid').appendChild(b);
+  });
+
+  document.getElementById('wSearch').onclick=async()=>{
+    const city=document.getElementById('wCity').value.trim();
+    if(!city)return;
+    try{
+      const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(city)}&limit=1`);
+      const d=await r.json();
+      if(d[0]) fetchWeather(+d[0].lat,+d[0].lon,city);
+      else document.getElementById('wContent').innerHTML='<div class="loading-row">یافت نشد</div>';
+    }catch{document.getElementById('wContent').innerHTML='<div class="loading-row">خطا</div>';}
+  };
+}
+
+function startMeasure(){measureActive=true;clearMeasure();document.getElementById('measureHud').classList.add('show');document.getElementById('measureVal').textContent='۰ متر';}
+
+function openModal(key){
+  document.querySelectorAll('.modal').forEach(m=>m.style.display='none');
+  if(key==='calculator') document.getElementById('modalCalculator').style.display='block';
+  else if(key==='weather') document.getElementById('modalWeather').style.display='block';
+  else if(key==='earthquake'){document.getElementById('modalEarthquake').style.display='block';loadEq();}
+  document.getElementById('modalBack').classList.add('show');
+}
+function closeModal(){document.getElementById('modalBack').classList.remove('show');}
+
+function openTool(id){
+  const body=document.getElementById('modalBody'), title=document.getElementById('modalTitle'), sub=document.getElementById('modalSub');
+  document.querySelectorAll('.modal').forEach(m=>m.style.display='none');
+  document.getElementById('modalGeneric').style.display='block';
+  document.getElementById('modalBack').classList.add('show');
+
+  const tools={
+    bearing:{title:'زاویه و جهت',sub:'آزیموت بین دو نقطه',html:`
+      <div class="field"><label>عرض نقطه ۱</label><input type="number" id="bLat1" step="any"></div>
+      <div class="field"><label>طول نقطه ۱</label><input type="number" id="bLon1" step="any"></div>
+      <div class="field"><label>عرض نقطه ۲</label><input type="number" id="bLat2" step="any"></div>
+      <div class="field"><label>طول نقطه ۲</label><input type="number" id="bLon2" step="any"></div>
+      <button class="btn-primary" onclick="calcBearing()">محاسبه</button>
+      <div class="result-box" id="bRes"><div class="big num" id="bVal">--</div></div>`},
+    percent:{title:'محاسبه درصد',sub:'',html:`
+      <div class="field"><label>عدد</label><input type="number" id="pNum"></div>
+      <div class="field"><label>درصد</label><input type="number" id="pPct"></div>
+      <button class="btn-primary" onclick="document.getElementById('pRes').classList.add('show');document.getElementById('pVal').textContent=((+pNum.value)*(+pPct.value)/100).toFixed(2)">محاسبه</button>
+      <div class="result-box" id="pRes"><div class="big num" id="pVal">--</div></div>`},
+    average:{title:'میانگین',sub:'اعداد را با کاما جدا کنید',html:`
+      <div class="field"><label>اعداد</label><input type="text" id="avgIn" placeholder="12,15,18,20"></div>
+      <button class="btn-primary" onclick="const a=avgIn.value.split(',').map(Number).filter(n=>!isNaN(n));document.getElementById('avgRes').classList.add('show');document.getElementById('avgVal').textContent=(a.reduce((s,n)=>s+n,0)/a.length).toFixed(2)">محاسبه</button>
+      <div class="result-box" id="avgRes"><div class="big num" id="avgVal">--</div></div>`},
+    proportion:{title:'تناسب',sub:'a / b = c / x',html:`
+      <div class="field"><label>a</label><input type="number" id="prA"></div>
+      <div class="field"><label>b</label><input type="number" id="prB"></div>
+      <div class="field"><label>c</label><input type="number" id="prC"></div>
+      <button class="btn-primary" onclick="document.getElementById('prRes').classList.add('show');document.getElementById('prVal').textContent=((+prC.value)*(+prB.value)/(+prA.value)).toFixed(4)">پیدا کردن x</button>
+      <div class="result-box" id="prRes"><div class="big num" id="prVal">--</div></div>`},
+    factorial:{title:'فاکتوریل',sub:'n!',html:`
+      <div class="field"><label>n (۰ تا ۲۰)</label><input type="number" id="facN" min="0" max="20"></div>
+      <button class="btn-primary" onclick="let n=+facN.value,r=1;for(let i=2;i<=n;i++)r*=i;document.getElementById('facRes').classList.add('show');document.getElementById('facVal').textContent=r">محاسبه</button>
+      <div class="result-box" id="facRes"><div class="big num" id="facVal">--</div></div>`},
+    power:{title:'توان و ریشه',sub:'',html:`
+      <div class="field"><label>پایه</label><input type="number" id="powB"></div>
+      <div class="field"><label>توان</label><input type="number" id="powE"></div>
+      <button class="btn-primary" onclick="document.getElementById('powRes').classList.add('show');document.getElementById('powVal').textContent=Math.pow(+powB.value,+powE.value)">محاسبه</button>
+      <div class="result-box" id="powRes"><div class="big num" id="powVal">--</div></div>`},
+    random:{title:'عدد تصادفی',sub:'',html:`
+      <div class="field"><label>از</label><input type="number" id="rndMin" value="1"></div>
+      <div class="field"><label>تا</label><input type="number" id="rndMax" value="100"></div>
+      <button class="btn-primary" onclick="document.getElementById('rndRes').classList.add('show');document.getElementById('rndVal').textContent=Math.floor(Math.random()*(+rndMax.value-+rndMin.value+1))+ +rndMin.value">تولید</button>
+      <div class="result-box" id="rndRes"><div class="big num" id="rndVal">--</div></div>`},
+    gcd:{title:'ب.م.م و ک.م.م',sub:'',html:`
+      <div class="field"><label>عدد اول</label><input type="number" id="gA"></div>
+      <div class="field"><label>عدد دوم</label><input type="number" id="gB"></div>
+      <button class="btn-primary" onclick="let a=+gA.value,b=+gB.value;const gcd=(x,y)=>y?gcd(y,x%y):x;const g=gcd(a,b);document.getElementById('gRes').classList.add('show');document.getElementById('gVal').innerHTML='ب.م.م: '+g+'<br>ک.م.م: '+(a*b/g)">محاسبه</button>
+      <div class="result-box" id="gRes"><div class="big" id="gVal" style="font-size:15px">--</div></div>`},
+    convLength:makeConv('طول',{m:1,km:1000,cm:0.01,mm:0.001,mi:1609.34,ft:0.3048,yd:0.9144,in:0.0254}),
+    convWeight:makeConv('وزن',{kg:1,g:0.001,mg:1e-6,lb:0.453592,oz:0.0283495,ton:1000}),
+    convTemp:{title:'تبدیل دما',sub:'',html:`
+      <div class="field"><label>مقدار</label><input type="number" id="tmpV" value="25"></div>
+      <div class="field"><label>از</label><select id="tmpFrom"><option>C</option><option>F</option><option>K</option></select></div>
+      <div class="field"><label>به</label><select id="tmpTo"><option>C</option><option>F</option><option>K</option></select></div>
+      <button class="btn-primary" onclick="convTemp()">تبدیل</button>
+      <div class="result-box" id="tmpRes"><div class="big num" id="tmpVal">--</div></div>`},
+    convSpeed:makeConv('سرعت',{'km/h':1,'m/s':3.6,mph:1.60934,knot:1.852}),
+    convArea:makeConv('مساحت',{m2:1,km2:1e6,ha:10000,acre:4046.86,ft2:0.092903}),
+    convVolume:makeConv('حجم',{l:1,ml:0.001,m3:1000,gal:3.78541,cup:0.236588}),
+    convData:makeConv('داده',{B:1,KB:1024,MB:1048576,GB:1073741824,TB:1099511627776}),
+    convTime:makeConv('زمان',{s:1,min:60,h:3600,day:86400,week:604800}),
+    convPressure:makeConv('فشار',{Pa:1,kPa:1000,bar:1e5,atm:101325,psi:6894.76}),
+    convEnergy:makeConv('انرژی',{J:1,kJ:1000,cal:4.184,kcal:4184,Wh:3600,kWh:3.6e6}),
+    convAngle:makeConv('زاویه',{deg:1,rad:180/Math.PI,grad:0.9}),
+    convFuel:makeConv('مصرف سوخت',{'L/100km':1,'km/L':100,'mpg':235.215}),
+    circle:{title:'دایره',sub:'',html:`
+      <div class="field"><label>شعاع</label><input type="number" id="cirR"></div>
+      <button class="btn-primary" onclick="const r=+cirR.value;document.getElementById('cirRes').classList.add('show');document.getElementById('cirVal').innerHTML='محیط: '+(2*Math.PI*r).toFixed(2)+'<br>مساحت: '+(Math.PI*r*r).toFixed(2)">محاسبه</button>
+      <div class="result-box" id="cirRes"><div class="big" id="cirVal" style="font-size:15px">--</div></div>`},
+    triangle:{title:'مثلث',sub:'سه ضلع',html:`
+      <div class="field"><label>ضلع a</label><input type="number" id="trA"></div>
+      <div class="field"><label>ضلع b</label><input type="number" id="trB"></div>
+      <div class="field"><label>ضلع c</label><input type="number" id="trC"></div>
+      <button class="btn-primary" onclick="const a=+trA.value,b=+trB.value,c=+trC.value,s=(a+b+c)/2;document.getElementById('trRes').classList.add('show');document.getElementById('trVal').textContent=Math.sqrt(s*(s-a)*(s-b)*(s-c)).toFixed(2)">مساحت (هرون)</button>
+      <div class="result-box" id="trRes"><div class="big num" id="trVal">--</div></div>`},
+    rectangle:{title:'مستطیل',sub:'',html:`
+      <div class="field"><label>طول</label><input type="number" id="recL"></div>
+      <div class="field"><label>عرض</label><input type="number" id="recW"></div>
+      <button class="btn-primary" onclick="document.getElementById('recRes').classList.add('show');document.getElementById('recVal').innerHTML='محیط: '+(2*(+recL.value+(+recW.value))).toFixed(1)+'<br>مساحت: '+(+recL.value*(+recW.value)).toFixed(1)">محاسبه</button>
+      <div class="result-box" id="recRes"><div class="big" id="recVal" style="font-size:15px">--</div></div>`},
+    sphere:{title:'کره',sub:'',html:`
+      <div class="field"><label>شعاع</label><input type="number" id="sphR"></div>
+      <button class="btn-primary" onclick="const r=+sphR.value;document.getElementById('sphRes').classList.add('show');document.getElementById('sphVal').innerHTML='حجم: '+((4/3)*Math.PI*r*r*r).toFixed(2)+'<br>مساحت: '+(4*Math.PI*r*r).toFixed(2)">محاسبه</button>
+      <div class="result-box" id="sphRes"><div class="big" id="sphVal" style="font-size:15px">--</div></div>`},
+    cylinder:{title:'استوانه',sub:'',html:`
+      <div class="field"><label>شعاع</label><input type="number" id="cylR"></div>
+      <div class="field"><label>ارتفاع</label><input type="number" id="cylH"></div>
+      <button class="btn-primary" onclick="const r=+cylR.value,h=+cylH.value;document.getElementById('cylRes').classList.add('show');document.getElementById('cylVal').innerHTML='حجم: '+(Math.PI*r*r*h).toFixed(2)+'<br>مساحت جانبی: '+(2*Math.PI*r*h).toFixed(2)">محاسبه</button>
+      <div class="result-box" id="cylRes"><div class="big" id="cylVal" style="font-size:15px">--</div></div>`},
+    pythagoras:{title:'فیثاغورس',sub:'a² + b² = c²',html:`
+      <div class="field"><label>a</label><input type="number" id="pyA"></div>
+      <div class="field"><label>b</label><input type="number" id="pyB"></div>
+      <button class="btn-primary" onclick="document.getElementById('pyRes').classList.add('show');document.getElementById('pyVal').textContent=Math.sqrt((+pyA.value)**2+(+pyB.value)**2).toFixed(3)">محاسبه c</button>
+      <div class="result-box" id="pyRes"><div class="big num" id="pyVal">--</div></div>`},
+    bmi:{title:'شاخص توده بدنی',sub:'',html:`
+      <div class="field"><label>قد (cm)</label><input type="number" id="bmiH"></div>
+      <div class="field"><label>وزن (kg)</label><input type="number" id="bmiW"></div>
+      <button class="btn-primary" onclick="const h=+bmiH.value/100,w=+bmiW.value,b=w/(h*h);let t=b<18.5?'کمبود وزن':b<25?'نرمال':b<30?'اضافه وزن':'چاقی';document.getElementById('bmiRes').classList.add('show');document.getElementById('bmiVal').textContent=b.toFixed(1);document.getElementById('bmiTag').textContent=t">محاسبه</button>
+      <div class="result-box" id="bmiRes"><div class="big num" id="bmiVal">--</div><div id="bmiTag" style="margin-top:4px"></div></div>`},
+    bodyfat:{title:'درصد چربی بدن',sub:'روش نیروی دریایی',html:`
+      <div class="field"><label>جنسیت</label><select id="bfG"><option value="male">مرد</option><option value="female">زن</option></select></div>
+      <div class="field"><label>قد (cm)</label><input type="number" id="bfH"></div>
+      <div class="field"><label>دور گردن</label><input type="number" id="bfN"></div>
+      <div class="field"><label>دور کمر</label><input type="number" id="bfW"></div>
+      <div class="field" id="bfHipF" style="display:none"><label>دور باسن</label><input type="number" id="bfHip"></div>
+      <button class="btn-primary" onclick="calcBF()">محاسبه</button>
+      <div class="result-box" id="bfRes"><div class="big num" id="bfVal">--</div></div>`},
+    idealWeight:{title:'وزن ایده‌آل',sub:'فرمول Devine',html:`
+      <div class="field"><label>جنسیت</label><select id="iwG"><option value="male">مرد</option><option value="female">زن</option></select></div>
+      <div class="field"><label>قد (cm)</label><input type="number" id="iwH"></div>
+      <button class="btn-primary" onclick="const h=+iwH.value,g=iwG.value;const w=g==='male'?50+0.9*(h-152):45.5+0.9*(h-152);document.getElementById('iwRes').classList.add('show');document.getElementById('iwVal').textContent=w.toFixed(1)+' kg'">محاسبه</button>
+      <div class="result-box" id="iwRes"><div class="big num" id="iwVal">--</div></div>`},
+    water:{title:'آب روزانه پیشنهادی',sub:'تقریبی',html:`
+      <div class="field"><label>وزن (kg)</label><input type="number" id="watW"></div>
+      <button class="btn-primary" onclick="document.getElementById('watRes').classList.add('show');document.getElementById('watVal').textContent=((+watW.value)*0.033).toFixed(1)+' لیتر'">محاسبه</button>
+      <div class="result-box" id="watRes"><div class="big num" id="watVal">--</div></div>`},
+    calorie:{title:'کالری تقریبی پایه',sub:'BMR ساده',html:`
+      <div class="field"><label>وزن (kg)</label><input type="number" id="calW"></div>
+      <div class="field"><label>قد (cm)</label><input type="number" id="calH"></div>
+      <div class="field"><label>سن</label><input type="number" id="calA"></div>
+      <div class="field"><label>جنسیت</label><select id="calG"><option value="male">مرد</option><option value="female">زن</option></select></div>
+      <button class="btn-primary" onclick="const w=+calW.value,h=+calH.value,a=+calA.value,g=calG.value;const b=g==='male'?10*w+6.25*h-5*a+5:10*w+6.25*h-5*a-161;document.getElementById('calRes').classList.add('show');document.getElementById('calVal').textContent=Math.round(b)+' kcal'">محاسبه</button>
+      <div class="result-box" id="calRes"><div class="big num" id="calVal">--</div></div>`},
+    heartrate:{title:'ضربان قلب هدف',sub:'',html:`
+      <div class="field"><label>سن</label><input type="number" id="hrA"></div>
+      <button class="btn-primary" onclick="const max=220-+hrA.value;document.getElementById('hrRes').classList.add('show');document.getElementById('hrVal').innerHTML='حداکثر: '+max+'<br>هدف (۵۰–۸۵٪): '+Math.round(max*0.5)+' – '+Math.round(max*0.85)">محاسبه</button>
+      <div class="result-box" id="hrRes"><div class="big" id="hrVal" style="font-size:14px">--</div></div>`},
+    coordConvert:{title:'تبدیل مختصات',sub:'اعشاری ↔ درجه دقیقه ثانیه',html:`
+      <div class="field"><label>عرض اعشاری</label><input type="number" id="cdLat" step="any"></div>
+      <div class="field"><label>طول اعشاری</label><input type="number" id="cdLon" step="any"></div>
+      <button class="btn-primary" onclick="toDMS()">به DMS</button>
+      <div class="result-box" id="cdRes"><div class="big" id="cdVal" style="font-size:13px">--</div></div>`},
+    age:{title:'محاسبه سن',sub:'',html:`
+      <div class="field"><label>تاریخ تولد</label><input type="date" id="ageD"></div>
+      <button class="btn-primary" onclick="const b=new Date(ageD.value),n=new Date();let y=n.getFullYear()-b.getFullYear();const m=n.getMonth()-b.getMonth();if(m<0||(m===0&&n.getDate()<b.getDate()))y--;document.getElementById('ageRes').classList.add('show');document.getElementById('ageVal').textContent=y+' سال'">محاسبه</button>
+      <div class="result-box" id="ageRes"><div class="big num" id="ageVal">--</div></div>`},
+    daysBetween:{title:'تعداد روز بین دو تاریخ',sub:'',html:`
+      <div class="field"><label>تاریخ اول</label><input type="date" id="db1"></div>
+      <div class="field"><label>تاریخ دوم</label><input type="date" id="db2"></div>
+      <button class="btn-primary" onclick="const d=Math.abs(new Date(db2.value)-new Date(db1.value))/864e5;document.getElementById('dbRes').classList.add('show');document.getElementById('dbVal').textContent=Math.round(d)+' روز'">محاسبه</button>
+      <div class="result-box" id="dbRes"><div class="big num" id="dbVal">--</div></div>`},
+    timezone:{title:'اختلاف ساعت تقریبی',sub:'بر اساس طول جغرافیایی',html:`
+      <div class="field"><label>طول جغرافیایی</label><input type="number" id="tzLon" step="any"></div>
+      <button class="btn-primary" onclick="document.getElementById('tzRes').classList.add('show');document.getElementById('tzVal').textContent='UTC '+(+tzLon.value/15).toFixed(1)">محاسبه</button>
+      <div class="result-box" id="tzRes"><div class="big num" id="tzVal">--</div></div>`},
+    moon:{title:'فاز تقریبی ماه',sub:'',html:`
+      <button class="btn-primary" onclick="const p=((Date.now()/864e5-18242)%29.53)/29.53;const phases=['ماه نو','هلال','ربع اول','کوژ','ماه کامل','کوژ','ربع آخر','هلال'];document.getElementById('moonRes').classList.add('show');document.getElementById('moonVal').textContent=phases[Math.floor(p*8)%8]">نمایش فاز فعلی</button>
+      <div class="result-box" id="moonRes"><div class="big" id="moonVal" style="font-size:17px">--</div></div>`},
+    sun:{title:'طول تقریبی روز',sub:'بر اساس عرض جغرافیایی',html:`
+      <div class="field"><label>عرض جغرافیایی</label><input type="number" id="sunLat" step="any" value="35"></div>
+      <button class="btn-primary" onclick="const lat=+sunLat.value;const h=12+2*Math.sin(lat*Math.PI/180);document.getElementById('sunRes').classList.add('show');document.getElementById('sunVal').textContent=h.toFixed(1)+' ساعت (تقریبی)'">محاسبه</button>
+      <div class="result-box" id="sunRes"><div class="big num" id="sunVal">--</div></div>`},
+    discount:{title:'محاسبه تخفیف',sub:'',html:`
+      <div class="field"><label>قیمت اصلی</label><input type="number" id="disP"></div>
+      <div class="field"><label>درصد تخفیف</label><input type="number" id="disD"></div>
+      <button class="btn-primary" onclick="const p=+disP.value,d=+disD.value;document.getElementById('disRes').classList.add('show');document.getElementById('disVal').innerHTML='مبلغ تخفیف: '+(p*d/100).toFixed(0)+'<br>قیمت نهایی: '+(p*(1-d/100)).toFixed(0)">محاسبه</button>
+      <div class="result-box" id="disRes"><div class="big" id="disVal" style="font-size:14px">--</div></div>`},
+    tip:{title:'محاسبه انعام',sub:'',html:`
+      <div class="field"><label>مبلغ</label><input type="number" id="tipA"></div>
+      <div class="field"><label>درصد انعام</label><input type="number" id="tipP" value="10"></div>
+      <button class="btn-primary" onclick="document.getElementById('tipRes').classList.add('show');document.getElementById('tipVal').textContent=((+tipA.value)*(+tipP.value)/100).toFixed(0)">محاسبه</button>
+      <div class="result-box" id="tipRes"><div class="big num" id="tipVal">--</div></div>`},
+    interest:{title:'سود ساده',sub:'',html:`
+      <div class="field"><label>اصل سرمایه</label><input type="number" id="intP"></div>
+      <div class="field"><label>نرخ سود سالانه (٪)</label><input type="number" id="intR"></div>
+      <div class="field"><label>مدت (سال)</label><input type="number" id="intT"></div>
+      <button class="btn-primary" onclick="const p=+intP.value,r=+intR.value/100,t=+intT.value;document.getElementById('intRes').classList.add('show');document.getElementById('intVal').textContent=(p*r*t).toFixed(0)">محاسبه سود</button>
+      <div class="result-box" id="intRes"><div class="big num" id="intVal">--</div></div>`},
+    vat:{title:'مالیات بر ارزش افزوده',sub:'',html:`
+      <div class="field"><label>مبلغ</label><input type="number" id="vatA"></div>
+      <div class="field"><label>درصد مالیات</label><input type="number" id="vatP" value="9"></div>
+      <button class="btn-primary" onclick="const a=+vatA.value,p=+vatP.value;document.getElementById('vatRes').classList.add('show');document.getElementById('vatVal').innerHTML='مالیات: '+(a*p/100).toFixed(0)+'<br>جمع: '+(a*(1+p/100)).toFixed(0)">محاسبه</button>
+      <div class="result-box" id="vatRes"><div class="big" id="vatVal" style="font-size:14px">--</div></div>`},
+    constants:{title:'ثابت‌های مفید',sub:'',html:`
+      <div style="font-size:13px;line-height:1.9">
+        π ≈ ۳.۱۴۱۵۹۲۶۵۳۵<br>
+        e ≈ ۲.۷۱۸۲۸۱۸۲۸۴<br>
+        شعاع زمین ≈ ۶۳۷۱ کیلومتر<br>
+        سرعت نور ≈ ۲۹۹۷۹۲ کیلومتر بر ثانیه<br>
+        شتاب گرانش ≈ ۹.۸ m/s²
+      </div>`},
+    password:{title:'رمز تصادفی',sub:'',html:`
+      <div class="field"><label>طول</label><input type="number" id="pwL" value="12" min="4" max="32"></div>
+      <button class="btn-primary" onclick="const c='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%';let s='';for(let i=0;i<+pwL.value;i++)s+=c[Math.floor(Math.random()*c.length)];document.getElementById('pwRes').classList.add('show');document.getElementById('pwVal').textContent=s">تولید</button>
+      <div class="result-box" id="pwRes"><div class="big" id="pwVal" style="font-size:15px;word-break:break-all">--</div></div>`},
+    color:{title:'کد رنگ تصادفی',sub:'',html:`
+      <button class="btn-primary" onclick="const h='#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');document.getElementById('colRes').classList.add('show');document.getElementById('colVal').textContent=h;document.getElementById('colVal').style.background=h;document.getElementById('colVal').style.color='#fff'">تولید رنگ</button>
+      <div class="result-box" id="colRes"><div class="big" id="colVal" style="font-size:17px;padding:8px;border-radius:7px">--</div></div>`},
+    stopwatch:{title:'کرنومتر ساده',sub:'',html:`
+      <div class="big num" id="swVal" style="font-size:28px;text-align:center;margin:10px 0">۰۰:۰۰:۰۰</div>
+      <div style="display:flex;gap:7px">
+        <button class="btn-primary" style="flex:1" onclick="startSW()">شروع</button>
+        <button class="btn-primary" style="flex:1;background:#c98a3e" onclick="stopSW()">توقف</button>
+        <button class="btn-primary" style="flex:1;background:#a8402e" onclick="resetSW()">ریست</button>
+      </div>`},
+    scale:{title:'مقیاس تقریبی',sub:'بر اساس ارتفاع فعلی دوربین',html:`
+      <div class="field"><label>فاصله روی صفحه (پیکسل تقریبی)</label><input type="number" id="scPx" value="100"></div>
+      <div class="field"><label>ارتفاع دوربین (کیلومتر تقریبی)</label><input type="number" id="scH" value="1000"></div>
+      <button class="btn-primary" onclick="document.getElementById('scRes').classList.add('show');document.getElementById('scVal').textContent='تقریباً '+(+scH.value*+scPx.value/500).toFixed(1)+' کیلومتر'">تخمین</button>
+      <div class="result-box" id="scRes"><div class="big num" id="scVal">--</div></div>`}
+  };
+
+  const tool=tools[id];
+  if(!tool){title.textContent='ابزار';body.innerHTML='<div class="loading-row">این ابزار به زودی کامل می‌شود</div>';return;}
+  title.textContent=tool.title;
+  sub.textContent=tool.sub||'';
+  body.innerHTML=tool.html;
+  if(id==='bodyfat'){
+    document.getElementById('bfG').onchange=e=>{document.getElementById('bfHipF').style.display=e.target.value==='female'?'block':'none';};
   }
-  requestAnimationFrame(step);
-};
+}
 
-/* Earthquakes, Weather, Gauges — کامل */
-async function loadEarthquakes(){ /* ... همان کد قبلی کامل ... */ }
-async function fetchWeatherByCoords(lat,lon,label){ /* ... همان کد قبلی کامل ... */ }
-async function loadGauges(){ /* ... همان کد قبلی کامل ... */ }
+function makeConv(title,units){
+  const opts=Object.keys(units).map(u=>`<option value="${u}">${u}</option>`).join('');
+  return{title:'تبدیل '+title,sub:'',html:`
+    <div class="field"><label>مقدار</label><input type="number" id="cvV" value="1"></div>
+    <div class="field"><label>از</label><select id="cvFrom">${opts}</select></div>
+    <div class="field"><label>به</label><select id="cvTo">${opts}</select></div>
+    <button class="btn-primary" onclick="const v=+cvV.value,f=cvFrom.value,t=cvTo.value,u=${JSON.stringify(units)};document.getElementById('cvRes').classList.add('show');document.getElementById('cvVal').textContent=((v*u[f])/u[t]).toFixed(6)">تبدیل</button>
+    <div class="result-box" id="cvRes"><div class="big num" id="cvVal">--</div></div>`};
+}
 
-// تمام توابع ماشین‌حساب، تبدیل واحد، BMI، Bodyfat دقیقاً مثل نسخه قبلی هستند و کار می‌کنند.
+function calcBearing(){
+  const lat1=+bLat1.value*Math.PI/180,lon1=+bLon1.value*Math.PI/180;
+  const lat2=+bLat2.value*Math.PI/180,lon2=+bLon2.value*Math.PI/180;
+  const y=Math.sin(lon2-lon1)*Math.cos(lat2);
+  const x=Math.cos(lat1)*Math.sin(lat2)-Math.sin(lat1)*Math.cos(lat2)*Math.cos(lon2-lon1);
+  let brng=Math.atan2(y,x)*180/Math.PI;
+  brng=(brng+360)%360;
+  document.getElementById('bRes').classList.add('show');
+  document.getElementById('bVal').textContent=brng.toFixed(1)+'°';
+}
+function convTemp(){
+  let v=+tmpV.value,f=tmpFrom.value,t=tmpTo.value;
+  let c=f==='F'?(v-32)*5/9:f==='K'?v-273.15:v;
+  let r=t==='F'?c*9/5+32:t==='K'?c+273.15:c;
+  document.getElementById('tmpRes').classList.add('show');
+  document.getElementById('tmpVal').textContent=r.toFixed(2);
+}
+function calcBF(){
+  const g=bfG.value,h=+bfH.value,n=+bfN.value,w=+bfW.value,hip=+bfHip.value||0;
+  let bf;
+  if(g==='male') bf=495/(1.0324-0.19077*Math.log10(w-n)+0.15456*Math.log10(h))-450;
+  else bf=495/(1.29579-0.35004*Math.log10(w+hip-n)+0.221*Math.log10(h))-450;
+  document.getElementById('bfRes').classList.add('show');
+  document.getElementById('bfVal').textContent=bf.toFixed(1)+'%';
+}
+function toDMS(){
+  function dms(dec){const d=Math.floor(Math.abs(dec));const m=Math.floor((Math.abs(dec)-d)*60);const s=((Math.abs(dec)-d-m/60)*3600).toFixed(1);return `${d}° ${m}' ${s}"`;}
+  document.getElementById('cdRes').classList.add('show');
+  document.getElementById('cdVal').innerHTML=`عرض: ${dms(+cdLat.value)}<br>طول: ${dms(+cdLon.value)}`;
+}
 
-console.log('%c[Neshan Earth] All systems ready. Enjoy! 🌍', 'color:#1f7a5c');
+let swInterval=null,swStart=0,swElapsed=0;
+function startSW(){if(swInterval)return;swStart=Date.now()-swElapsed;swInterval=setInterval(()=>{swElapsed=Date.now()-swStart;const ms=Math.floor(swElapsed%1000/10).toString().padStart(2,'0');const s=Math.floor(swElapsed/1000)%60;const m=Math.floor(swElapsed/60000);document.getElementById('swVal').textContent=`${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}:${ms}`;},50);}
+function stopSW(){clearInterval(swInterval);swInterval=null;}
+function resetSW(){stopSW();swElapsed=0;document.getElementById('swVal').textContent='۰۰:۰۰:۰۰';}
+
+async function fetchWeather(lat,lon,label){
+  const cont=document.getElementById('wContent');
+  cont.innerHTML='<div class="loading-row">در حال دریافت...</div>';
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,pressure_msl`);
+    const d=await r.json();
+    const c=d.current;
+    cont.innerHTML=`<div style="margin-top:11px;padding:11px;background:var(--accent-soft);border-radius:10px;text-align:center">
+      <div style="font-weight:600;margin-bottom:3px">${label}</div>
+      <div style="font-size:26px;font-weight:800;color:var(--accent)">${c.temperature_2m}°C</div>
+      <div style="display:flex;justify-content:space-around;margin-top:7px;font-size:12px">
+        <div>رطوبت<br><b>${c.relative_humidity_2m}%</b></div>
+        <div>باد<br><b>${c.wind_speed_10m}</b></div>
+        <div>فشار<br><b>${Math.round(c.pressure_msl)}</b></div>
+      </div>
+    </div>`;
+  }catch{cont.innerHTML='<div class="loading-row">خطا</div>';}
+}
+
+async function loadEq(){
+  const cont=document.getElementById('eqContent');
+  try{
+    const r=await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson');
+    const d=await r.json();
+    cont.innerHTML='';
+    (d.features||[]).slice(0,12).forEach(f=>{
+      const p=f.properties,[lon,lat]=f.geometry.coordinates;
+      const div=document.createElement('div');
+      div.className='eq-item';
+      div.innerHTML=`<div class="mag">M ${p.mag.toFixed(1)}</div><div style="font-size:12px;margin-top:2px">${p.place}</div>`;
+      div.onclick=()=>{closeModal();flyTo(lat,lon);};
+      cont.appendChild(div);
+    });
+  }catch{cont.innerHTML='<div class="loading-row">خطا</div>';}
+}
 </script>
 </body>
 </html>
