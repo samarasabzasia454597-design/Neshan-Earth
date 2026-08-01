@@ -9,113 +9,156 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 :root{
-  --bg:#f7f8f6; --glass:rgba(255,255,255,0.78); --glass-strong:rgba(255,255,255,0.95);
-  --border:rgba(20,30,25,0.09); --ink:#12211a; --ink-soft:#5c6b62;
-  --accent:#1f7a5c; --accent-soft:#e4f3ec; --accent2:#c98a3e;
-  --shadow:0 8px 28px rgba(20,40,30,0.09);
+  --bg:#f4f6f3;
+  --glass:rgba(255,255,255,0.75);
+  --glass-strong:rgba(255,255,255,0.94);
+  --border:rgba(20,30,25,0.08);
+  --ink:#12211a;
+  --ink-soft:#5c6b62;
+  --accent:#1a7a5a;
+  --accent-soft:#e2f2ea;
+  --accent2:#c98a3e;
+  --shadow:0 8px 28px rgba(20,40,30,0.11);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'Vazirmatn',sans-serif;color:var(--ink)}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'Vazirmatn',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 #globeCanvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
 #map2d{position:fixed;inset:0;width:100%;height:100%;display:none;z-index:2}
 .num{font-family:'Space Grotesk',sans-serif;direction:ltr;unicode-bidi:isolate}
 
-.topbar{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;width:min(540px,92vw)}
-.menu-btn{width:46px;height:46px;border-radius:50%;background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--border);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.menu-btn:hover{background:var(--glass-strong)}
-.menu-btn svg{width:20px;height:20px;stroke:#12211a;stroke-width:1.8;fill:none;stroke-linecap:round}
+.topbar{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;width:min(480px,90vw)}
+.menu-btn{width:42px;height:42px;border-radius:50%;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+.menu-btn:hover{background:var(--glass-strong);transform:scale(1.05)}
+.menu-btn svg{width:18px;height:18px;stroke:#12211a;stroke-width:1.8;fill:none;stroke-linecap:round}
 .searchwrap{flex:1;position:relative}
-.searchbox{display:flex;align-items:center;gap:10px;background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:999px;padding:11px 15px;box-shadow:var(--shadow)}
-.searchbox svg{width:16px;height:16px;stroke:#5c6b62;stroke-width:2;fill:none}
-.searchbox input{border:none;outline:none;background:transparent;flex:1;font-size:14px;color:var(--ink);font-family:inherit}
+.searchbox{display:flex;align-items:center;gap:9px;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:999px;padding:10px 14px;box-shadow:var(--shadow)}
+.searchbox svg{width:15px;height:15px;stroke:#5c6b62;stroke-width:2;fill:none;flex-shrink:0}
+.searchbox input{border:none;outline:none;background:transparent;flex:1;font-size:13.5px;color:var(--ink);font-family:inherit}
 .searchbox input::placeholder{color:#8b968f}
-.spinner{width:13px;height:13px;border:2px solid rgba(31,122,92,.25);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:none}
+.spinner{width:12px;height:12px;border:2px solid rgba(26,122,90,.25);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:none}
 .spinner.show{display:block}
 @keyframes spin{to{transform:rotate(360deg)}}
-.results{position:absolute;top:calc(100%+8px);left:0;right:0;background:var(--glass-strong);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);max-height:0;opacity:0;overflow:hidden;transition:.3s;z-index:50}
-.results.open{max-height:280px;opacity:1;overflow-y:auto}
+.results{position:absolute;top:calc(100%+7px);left:0;right:0;background:var(--glass-strong);backdrop-filter:blur(24px);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);max-height:0;opacity:0;overflow:hidden;transition:.28s;z-index:50}
+.results.open{max-height:260px;opacity:1;overflow-y:auto}
 .result-item{padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--border);font-size:13px}
 .result-item:hover{background:var(--accent-soft)}
 .result-item b{display:block;font-weight:600}
 .result-item span{font-size:11px;color:var(--ink-soft)}
 
-.zoom-controls{position:fixed;left:14px;bottom:20px;z-index:30;display:flex;flex-direction:column;gap:7px}
-.zoom-controls button{width:42px;height:42px;border-radius:50%;border:1px solid var(--border);background:var(--glass-strong);backdrop-filter:blur(16px);box-shadow:var(--shadow);font-size:19px;cursor:pointer;color:var(--ink);font-weight:600;display:flex;align-items:center;justify-content:center}
+.zoom-controls{position:fixed;left:12px;bottom:90px;z-index:30;display:flex;flex-direction:column;gap:6px}
+.zoom-controls button{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--glass-strong);backdrop-filter:blur(16px);box-shadow:var(--shadow);cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center;transition:.2s}
 .zoom-controls button:hover{background:var(--accent);color:#fff}
-.zoom-controls button svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.2;fill:none}
+.zoom-controls button svg{width:17px;height:17px;stroke:currentColor;stroke-width:2.2;fill:none}
 
-.side-controls{position:fixed;right:14px;bottom:20px;z-index:30;display:flex;flex-direction:column;gap:7px}
-.sc-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--glass-strong);backdrop-filter:blur(16px);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.2s}
-.sc-btn:hover,.sc-btn.active{background:var(--accent)}
-.sc-btn:hover svg,.sc-btn.active svg{stroke:#fff}
-.sc-btn svg{width:18px;height:18px;stroke:#12211a;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.sc-btn .tip{position:absolute;right:54px;background:var(--glass-strong);padding:5px 10px;border-radius:8px;font-size:11px;white-space:nowrap;opacity:0;pointer-events:none;border:1px solid var(--border);box-shadow:var(--shadow)}
-.sc-btn:hover .tip{opacity:1}
+.dock{
+  position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:35;
+  display:flex;align-items:center;gap:3px;
+  background:rgba(255,255,255,0.82);
+  backdrop-filter:blur(30px) saturate(200%);
+  -webkit-backdrop-filter:blur(30px) saturate(200%);
+  border:1px solid rgba(255,255,255,0.6);
+  border-radius:20px;padding:5px 7px;
+  box-shadow:0 8px 28px rgba(20,40,30,0.14), inset 0 1px 0 rgba(255,255,255,0.75);
+  max-width:min(360px,94vw);
+}
+.dock-btn{
+  width:40px;height:40px;border-radius:13px;border:none;background:transparent;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;
+  transition:all .18s cubic-bezier(.4,0,.2,1);color:var(--ink);flex-shrink:0;
+}
+.dock-btn:hover,.dock-btn.active{background:var(--accent);color:#fff;transform:translateY(-1px)}
+.dock-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dock-btn .tip{
+  position:absolute;bottom:48px;left:50%;transform:translateX(-50%) scale(.9);
+  background:rgba(18,33,26,0.94);color:#fff;padding:4px 9px;border-radius:7px;
+  font-size:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:.15s;
+  box-shadow:0 4px 14px rgba(0,0,0,.18);
+}
+.dock-btn:hover .tip{opacity:1;transform:translateX(-50%) scale(1)}
+.dock-brand{
+  font-size:9px;color:var(--ink-soft);padding:0 6px;white-space:nowrap;
+  border-right:1px solid rgba(0,0,0,0.06);margin-right:2px;line-height:1.2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.dock-brand b{font-size:10px;color:var(--accent);font-weight:700}
 
-.layers-pop{position:fixed;right:66px;bottom:20px;z-index:31;background:var(--glass-strong);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:8px;display:none;flex-direction:column;gap:3px;width:200px}
+.layers-pop{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);z-index:36;
+  background:var(--glass-strong);backdrop-filter:blur(24px);border:1px solid var(--border);
+  border-radius:14px;box-shadow:var(--shadow);padding:5px;display:none;flex-direction:column;gap:2px;width:210px}
 .layers-pop.show{display:flex}
-.layer-opt{padding:9px 11px;border-radius:10px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:10px}
+.layer-opt{padding:8px 10px;border-radius:10px;cursor:pointer;font-size:12.5px;display:flex;align-items:center;gap:8px;transition:.15s}
 .layer-opt:hover,.layer-opt.active{background:var(--accent);color:#fff}
-.layer-opt svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.7;fill:none}
+.layer-opt svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.7;fill:none}
 
-.measure-hud{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(140%);background:var(--glass-strong);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:11px 15px;z-index:35;display:flex;gap:12px;align-items:center;transition:.35s}
-.measure-hud.show{transform:translateX(-50%) translateY(0)}
-.measure-hud .mval{font-size:17px;font-weight:700;color:var(--accent)}
-.measure-hud button{border:none;background:#eef2ef;color:var(--ink);padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit}
+.measure-hud{
+  position:fixed;bottom:78px;left:50%;transform:translateX(-50%);
+  background:var(--glass-strong);backdrop-filter:blur(22px);border:1px solid var(--border);
+  border-radius:13px;box-shadow:0 8px 28px rgba(0,0,0,0.12);padding:9px 13px;z-index:37;
+  display:none;gap:11px;align-items:center;
+}
+.measure-hud.show{display:flex}
+.measure-hud .mval{font-size:15px;font-weight:700;color:var(--accent)}
+.measure-hud button{border:none;background:#eef2ef;color:var(--ink);padding:5px 9px;border-radius:7px;font-size:11px;cursor:pointer;font-family:inherit}
 .measure-hud button.stop{background:#f4e3e0;color:#a8402e}
 
-.geo-pop{position:fixed;z-index:41;background:#fff;border:1px solid #e5e7eb;border-radius:13px;box-shadow:0 12px 36px rgba(0,0,0,0.11);padding:13px 15px;min-width:220px;opacity:0;pointer-events:none;transform:scale(.97);transition:.2s}
+.geo-pop{position:fixed;z-index:41;background:#fff;border:1px solid #e5e7eb;border-radius:12px;
+  box-shadow:0 10px 32px rgba(0,0,0,0.12);padding:11px 13px;min-width:200px;
+  opacity:0;pointer-events:none;transform:scale(.96);transition:.2s}
 .geo-pop.show{opacity:1;pointer-events:auto;transform:scale(1)}
-.geo-pop .coord{font-weight:700;margin-bottom:7px;font-size:13.5px}
-.geo-pop .row{display:flex;justify-content:space-between;font-size:12px;color:#5c6b62;margin-bottom:3px}
-.geo-pop .acts{display:flex;gap:7px;margin-top:11px}
-.geo-pop button{flex:1;border:none;background:#f0f4f1;color:#1f7a5c;padding:7px;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600}
+.geo-pop .coord{font-weight:700;margin-bottom:5px;font-size:12.5px}
+.geo-pop .row{display:flex;justify-content:space-between;font-size:11px;color:#5c6b62;margin-bottom:2px}
+.geo-pop .acts{display:flex;gap:6px;margin-top:9px}
+.geo-pop button{flex:1;border:none;background:#f0f4f1;color:#1a7a5a;padding:6px;border-radius:7px;font-size:11px;cursor:pointer;font-family:inherit;font-weight:600}
 .geo-pop button:hover{background:var(--accent);color:#fff}
 
-.overlay{position:fixed;inset:0;background:rgba(15,25,20,0.14);z-index:45;opacity:0;pointer-events:none;transition:.3s}
+.overlay{position:fixed;inset:0;background:rgba(15,25,20,0.16);z-index:45;opacity:0;pointer-events:none;transition:.3s}
 .overlay.show{opacity:1;pointer-events:auto}
-.panel{position:fixed;top:0;right:-370px;width:330px;height:100%;background:var(--glass-strong);backdrop-filter:blur(24px);border-left:1px solid var(--border);z-index:50;transition:right .35s;padding:18px 14px;overflow-y:auto}
+.panel{position:fixed;top:0;right:-340px;width:310px;height:100%;background:var(--glass-strong);
+  backdrop-filter:blur(28px);border-left:1px solid var(--border);z-index:50;transition:right .3s cubic-bezier(.4,0,.2,1);
+  padding:14px 11px;overflow-y:auto}
 .panel.open{right:0}
-.brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.brand .dot{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#2fa87c)}
-.section{font-size:10px;color:var(--ink-soft);font-weight:600;letter-spacing:.4px;margin:13px 0 5px;text-transform:uppercase}
-.tool{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;margin-bottom:3px;transition:.15s}
+.brand{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.brand .dot{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--accent),#2fa87c)}
+.section{font-size:9.5px;color:var(--ink-soft);font-weight:600;letter-spacing:.4px;margin:11px 0 4px;text-transform:uppercase}
+.tool{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;cursor:pointer;margin-bottom:2px;transition:.15s}
 .tool:hover{background:var(--accent-soft)}
-.tool-icon{width:32px;height:32px;border-radius:8px;background:#eef2ef;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.tool-icon svg{width:16px;height:16px;stroke:#12211a;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.tool b{display:block;font-size:12.5px}
-.tool span{font-size:10px;color:var(--ink-soft)}
-.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
+.tool-icon{width:28px;height:28px;border-radius:7px;background:#eef2ef;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tool-icon svg{width:14px;height:14px;stroke:#12211a;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tool b{display:block;font-size:11.5px}
+.tool span{font-size:9px;color:var(--ink-soft)}
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:3px}
 .tool-grid .tool{margin:0}
 
-.modal-back{position:fixed;inset:0;background:rgba(15,25,20,.22);z-index:60;display:none;align-items:center;justify-content:center;padding:12px}
+.modal-back{position:fixed;inset:0;background:rgba(15,25,20,.24);z-index:60;display:none;align-items:center;justify-content:center;padding:12px}
 .modal-back.show{display:flex}
-.modal{width:min(400px,100%);max-height:88vh;overflow-y:auto;background:var(--glass-strong);backdrop-filter:blur(24px);border:1px solid var(--border);border-radius:16px;padding:18px;position:relative;box-shadow:0 18px 48px rgba(0,0,0,0.11)}
-.modal h2{font-size:16px;font-weight:800;margin-bottom:2px}
-.modal .msub{font-size:11px;color:var(--ink-soft);margin-bottom:12px}
-.modal-close{position:absolute;top:11px;left:11px;width:26px;height:26px;border-radius:50%;background:#eef2ef;border:none;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
-.field{margin-bottom:10px}
+.modal{width:min(370px,100%);max-height:86vh;overflow-y:auto;background:var(--glass-strong);
+  backdrop-filter:blur(28px);border:1px solid var(--border);border-radius:15px;padding:15px;position:relative;
+  box-shadow:0 18px 48px rgba(0,0,0,0.14)}
+.modal h2{font-size:15px;font-weight:800;margin-bottom:2px}
+.modal .msub{font-size:11px;color:var(--ink-soft);margin-bottom:10px}
+.modal-close{position:absolute;top:10px;left:10px;width:25px;height:25px;border-radius:50%;background:#eef2ef;border:none;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center}
+.field{margin-bottom:8px}
 .field label{display:block;font-size:11px;color:var(--ink-soft);margin-bottom:3px}
 .field input,.field select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:#fff;font-size:13px;font-family:inherit;outline:none}
-.btn-primary{width:100%;padding:10px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;margin-top:5px}
-.result-box{margin-top:11px;padding:11px;background:var(--accent-soft);border-radius:10px;text-align:center;display:none}
+.btn-primary{width:100%;padding:9px;border:none;border-radius:9px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;margin-top:4px}
+.result-box{margin-top:9px;padding:9px;background:var(--accent-soft);border-radius:9px;text-align:center;display:none}
 .result-box.show{display:block}
-.result-box .big{font-size:24px;font-weight:800;color:var(--accent)}
-.calc-screen{background:#12211a;color:#fff;border-radius:10px;padding:11px;text-align:left;direction:ltr;font-family:'Space Grotesk';font-size:22px;margin-bottom:9px}
-.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-.calc-grid button{padding:11px 0;border-radius:8px;border:none;background:#eef2ef;font-size:13.5px;cursor:pointer;font-family:inherit}
+.result-box .big{font-size:21px;font-weight:800;color:var(--accent)}
+.calc-screen{background:#12211a;color:#fff;border-radius:9px;padding:10px;text-align:left;direction:ltr;font-family:'Space Grotesk';font-size:20px;margin-bottom:8px}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.calc-grid button{padding:10px 0;border-radius:8px;border:none;background:#eef2ef;font-size:13px;cursor:pointer;font-family:inherit}
 .calc-grid button.op{background:var(--accent-soft);color:var(--accent)}
 .calc-grid button.eq{background:var(--accent);color:#fff;grid-column:span 2}
-.eq-item{padding:9px 10px;border-radius:9px;background:#fff;border:1px solid var(--border);margin-bottom:5px;cursor:pointer}
+.eq-item{padding:8px 10px;border-radius:8px;background:#fff;border:1px solid var(--border);margin-bottom:4px;cursor:pointer}
 .eq-item:hover{background:var(--accent-soft)}
 .eq-item .mag{font-weight:800;color:var(--accent2)}
-.loading-row{text-align:center;padding:16px;color:var(--ink-soft);font-size:12px}
-.bottom-left{position:fixed;bottom:12px;right:12px;z-index:30;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:10px;padding:6px 10px;font-size:10px;color:var(--ink-soft);box-shadow:var(--shadow)}
-.bottom-left b{color:var(--ink)}
-#backTo3D{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:32;background:var(--glass-strong);border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:12px;cursor:pointer;display:none;box-shadow:var(--shadow);align-items:center;gap:6px}
-.loader{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;transition:opacity .5s}
-.loader .ring{width:44px;height:44px;border:3px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
-.loader .lbrand{font-size:19px;font-weight:800}
+.loading-row{text-align:center;padding:13px;color:var(--ink-soft);font-size:12px}
+
+#backTo3D{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:32;background:var(--glass-strong);border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:12px;cursor:pointer;display:none;box-shadow:var(--shadow);align-items:center;gap:6px}
+
+.loader{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .5s}
+.loader .ring{width:40px;height:40px;border:3px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+.loader .lbrand{font-size:17px;font-weight:800}
 .loader .ltext{font-size:12px;color:var(--ink-soft)}
 </style>
 </head>
@@ -148,59 +191,32 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
   <button id="zoomOut"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
 </div>
 
-<div class="side-controls">
-  <div class="sc-btn" id="quickMeasureBtn" title="اندازه‌گیری">
-    <span class="tip">اندازه‌گیری سریع</span>
-    <svg viewBox="0 0 24 24"><path d="M2 12h4l3-9 4 18 3-9h6"/></svg>
-  </div>
-  <div class="sc-btn" id="pinBtn" title="نشان‌گذاری">
-    <span class="tip">نشان‌گذاری</span>
-    <svg viewBox="0 0 24 24"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
-  </div>
-  <div class="sc-btn" id="fullscreenBtn">
-    <span class="tip">تمام‌صفحه</span>
-    <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-  </div>
-  <div class="sc-btn" id="autorotateBtn">
-    <span class="tip">چرخش خودکار</span>
-    <svg viewBox="0 0 24 24" id="arIcon"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>
-  </div>
-  <div class="sc-btn" id="layersBtn">
-    <span class="tip">لایه نقشه</span>
-    <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-  </div>
-  <div class="sc-btn" id="homeBtn">
-    <span class="tip">دید اول</span>
-    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-  </div>
+<div class="dock" id="mainDock">
+  <div class="dock-brand"><b>Neshan</b><span>Earth</span></div>
+  <div class="dock-btn" id="quickMeasureBtn"><span class="tip">اندازه‌گیری</span><svg viewBox="0 0 24 24"><path d="M2 12h4l3-9 4 18 3-9h6"/></svg></div>
+  <div class="dock-btn" id="pinBtn"><span class="tip">نشان</span><svg viewBox="0 0 24 24"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+  <div class="dock-btn" id="layersBtn"><span class="tip">لایه‌ها</span><svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+  <div class="dock-btn" id="autorotateBtn"><span class="tip">چرخش</span><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg></div>
+  <div class="dock-btn" id="homeBtn"><span class="tip">خانه</span><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+  <div class="dock-btn" id="fullscreenBtn"><span class="tip">تمام‌صفحه</span><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></div>
+  <div class="dock-btn" id="menuDockBtn"><span class="tip">ابزارها</span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
 </div>
 
 <div class="layers-pop" id="layersPop">
-  <div class="layer-opt active" data-layer="satellite">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-    ماهواره‌ای سه‌بعدی
-  </div>
-  <div class="layer-opt" data-layer="night">
-    <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-    نور شب
-  </div>
-  <div class="layer-opt" data-layer="terrain">
-    <svg viewBox="0 0 24 24"><path d="M2 20h20L12 4 2 20z"/><path d="M8 20l4-8 4 8"/></svg>
-    توپوگرافی
-  </div>
-  <div class="layer-opt" data-layer="flat">
-    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-    نقشه تخت (۲D)
-  </div>
+  <div class="layer-opt active" data-layer="satellite"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>ماهواره‌ای ۳D</div>
+  <div class="layer-opt" data-layer="night"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>نور شب</div>
+  <div class="layer-opt" data-layer="terrain"><svg viewBox="0 0 24 24"><path d="M2 20h20L12 4 2 20z"/><path d="M8 20l4-8 4 8"/></svg>توپوگرافی</div>
+  <div class="layer-opt" data-layer="heat"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg>نقشه حرارتی دما</div>
+  <div class="layer-opt" data-layer="flat"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>نقشه تخت ۲D</div>
 </div>
 
 <div class="measure-hud" id="measureHud">
   <div>
-    <div style="font-size:11px;color:var(--ink-soft)">مسافت کل</div>
+    <div style="font-size:10px;color:var(--ink-soft)">مسافت کل</div>
     <div class="mval num" id="measureVal">۰ متر</div>
   </div>
-  <div style="display:flex;flex-direction:column;gap:5px">
-    <button id="measureUndo">حذف نقطه</button>
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <button id="measureUndo">حذف</button>
     <button class="stop" id="measureStop">پایان</button>
   </div>
 </div>
@@ -220,99 +236,77 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
   <div class="brand">
     <div class="dot"></div>
     <div>
-      <div style="font-weight:800;font-size:14.5px">Neshan Earth</div>
-      <div style="font-size:10.5px;color:var(--ink-soft)">نشان ارث</div>
+      <div style="font-weight:800;font-size:13.5px">Neshan Earth</div>
+      <div style="font-size:10px;color:var(--ink-soft)">نسخه حرفه‌ای • بیش از ۵۰ ابزار</div>
     </div>
   </div>
 
-  <div class="section">اندازه‌گیری روی نقشه</div>
-  <div class="tool" data-tool="measure">
-    <div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-9 4 18 3-9h6"/></svg></div>
-    <div><b>مسافت چندنقطه‌ای</b><span>فاصله واقعی روی کره</span></div>
-  </div>
-  <div class="tool" data-tool="bearing">
-    <div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.2 7.8 14.5 14.5 7.8 16.2 9.5 9.5 16.2 7.8"/></svg></div>
-    <div><b>زاویه و جهت</b><span>آزیموت بین دو نقطه</span></div>
-  </div>
-  <div class="tool" data-tool="scale">
-    <div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M2 12h20M6 8v8M10 10v4M14 8v8M18 10v4"/></svg></div>
-    <div><b>مقیاس نقشه</b><span>نسبت فاصله</span></div>
-  </div>
-
-  <div class="section">ریاضی و محاسبات</div>
-  <div class="tool-grid">
-    <div class="tool" data-tool="calculator"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="8" y2="18.01"/><line x1="12" y1="18" x2="12" y2="18.01"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg></div><div><b>ماشین حساب</b></div></div>
-    <div class="tool" data-tool="percent"><div class="tool-icon"><svg viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div><div><b>درصد</b></div></div>
-    <div class="tool" data-tool="average"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16l4-8 4 4 4-6"/></svg></div><div><b>میانگین</b></div></div>
-    <div class="tool" data-tool="proportion"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M4 7h6M4 17h6M14 7h6M14 17h6M8 7v10M16 7v10"/></svg></div><div><b>تناسب</b></div></div>
-    <div class="tool" data-tool="factorial"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></div><div><b>فاکتوریل</b></div></div>
-    <div class="tool" data-tool="power"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div><div><b>توان و ریشه</b></div></div>
-    <div class="tool" data-tool="random"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><circle cx="8" cy="8" r="1.5"/><circle cx="16" cy="8" r="1.5"/><circle cx="8" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.5"/><circle cx="12" cy="12" r="1.5"/></svg></div><div><b>عدد تصادفی</b></div></div>
-    <div class="tool" data-tool="gcd"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 8.5l7 7"/></svg></div><div><b>ب.م.م / ک.م.م</b></div></div>
-  </div>
-
-  <div class="section">تبدیل واحد</div>
-  <div class="tool-grid">
-    <div class="tool" data-tool="convLength"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M2 12h20M6 8v8M10 10v4M14 8v8M18 10v4"/></svg></div><div><b>طول</b></div></div>
-    <div class="tool" data-tool="convWeight"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 10l7-7 7 7M5 14l7 7 7-7"/></svg></div><div><b>وزن</b></div></div>
-    <div class="tool" data-tool="convTemp"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></div><div><b>دما</b></div></div>
-    <div class="tool" data-tool="convSpeed"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><div><b>سرعت</b></div></div>
-    <div class="tool" data-tool="convArea"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/></svg></div><div><b>مساحت</b></div></div>
-    <div class="tool" data-tool="convVolume"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div><b>حجم</b></div></div>
-    <div class="tool" data-tool="convData"><div class="tool-icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div><div><b>داده</b></div></div>
-    <div class="tool" data-tool="convTime"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><b>زمان</b></div></div>
-    <div class="tool" data-tool="convPressure"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/></svg></div><div><b>فشار</b></div></div>
-    <div class="tool" data-tool="convEnergy"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><div><b>انرژی</b></div></div>
-    <div class="tool" data-tool="convAngle"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M21 3L3 21M3 3h6v6"/></svg></div><div><b>زاویه</b></div></div>
-    <div class="tool" data-tool="convFuel"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M3 22h12M4 9h10v13H4zM14 4h2v5h-2zM16 9h2a2 2 0 0 1 2 2v9"/></svg></div><div><b>مصرف سوخت</b></div></div>
-  </div>
-
-  <div class="section">هندسه</div>
-  <div class="tool-grid">
-    <div class="tool" data-tool="circle"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg></div><div><b>دایره</b></div></div>
-    <div class="tool" data-tool="triangle"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 3L2 21h20L12 3z"/></svg></div><div><b>مثلث</b></div></div>
-    <div class="tool" data-tool="rectangle"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/></svg></div><div><b>مستطیل</b></div></div>
-    <div class="tool" data-tool="sphere"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20"/></svg></div><div><b>کره</b></div></div>
-    <div class="tool" data-tool="cylinder"><div class="tool-icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/></svg></div><div><b>استوانه</b></div></div>
-    <div class="tool" data-tool="pythagoras"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M3 21V9l9-6 9 6v12"/></svg></div><div><b>فیثاغورس</b></div></div>
-  </div>
+  <div class="section">اندازه‌گیری</div>
+  <div class="tool" data-tool="measure"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-9 4 18 3-9h6"/></svg></div><div><b>مسافت چندنقطه‌ای</b><span>فاصله واقعی</span></div></div>
+  <div class="tool" data-tool="bearing"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.2 7.8 14.5 14.5 7.8 16.2 9.5 9.5 16.2 7.8"/></svg></div><div><b>زاویه و جهت</b><span>آزیموت</span></div></div>
 
   <div class="section">سلامت و بدن</div>
   <div class="tool-grid">
     <div class="tool" data-tool="bmi"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 1 5 5v3H7V7a5 5 0 0 1 5-5z"/><path d="M5 10h14v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V10z"/></svg></div><div><b>BMI</b></div></div>
-    <div class="tool" data-tool="bodyfat"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M12 8v13M8 12h8M9 21h6"/></svg></div><div><b>چربی بدن</b></div></div>
     <div class="tool" data-tool="idealWeight"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/></svg></div><div><b>وزن ایده‌آل</b></div></div>
     <div class="tool" data-tool="water"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2.7c.3 0 5.8 5.3 5.8 10.3a5.8 5.8 0 1 1-11.6 0C6.2 8 11.7 2.7 12 2.7z"/></svg></div><div><b>آب روزانه</b></div></div>
-    <div class="tool" data-tool="calorie"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2c1 3 3 5 3 8a3 3 0 1 1-6 0c0-3 2-5 3-8z"/><path d="M8 14c0 4 1.5 6 4 8 2.5-2 4-4 4-8"/></svg></div><div><b>کالری پایه</b></div></div>
+    <div class="tool" data-tool="calorie"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2c1 3 3 5 3 8a3 3 0 1 1-6 0c0-3 2-5 3-8z"/></svg></div><div><b>کالری پایه</b></div></div>
     <div class="tool" data-tool="heartrate"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></div><div><b>ضربان هدف</b></div></div>
+    <div class="tool" data-tool="bmr"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2c1 3 3 5 3 8a3 3 0 1 1-6 0c0-3 2-5 3-8z"/></svg></div><div><b>BMR</b></div></div>
+    <div class="tool" data-tool="bodyfat"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M12 8v13M8 12h8"/></svg></div><div><b>چربی بدن</b></div></div>
+    <div class="tool" data-tool="sleep"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></div><div><b>خواب پیشنهادی</b></div></div>
+    <div class="tool" data-tool="waistHeight"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M4 12h16"/></svg></div><div><b>نسبت کمر به قد</b></div></div>
   </div>
 
-  <div class="section">جغرافیا و زمان</div>
+  <div class="section">ریاضی و محاسبات</div>
   <div class="tool-grid">
-    <div class="tool" data-tool="coordConvert"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10"/></svg></div><div><b>مختصات</b></div></div>
-    <div class="tool" data-tool="age"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><b>سن</b></div></div>
-    <div class="tool" data-tool="daysBetween"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><b>روز بین تاریخ</b></div></div>
-    <div class="tool" data-tool="timezone"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><b>اختلاف ساعت</b></div></div>
-    <div class="tool" data-tool="moon"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></div><div><b>فاز ماه</b></div></div>
-    <div class="tool" data-tool="sun"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg></div><div><b>طول روز</b></div></div>
+    <div class="tool" data-tool="calculator"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg></div><div><b>ماشین حساب</b></div></div>
+    <div class="tool" data-tool="percent"><div class="tool-icon"><svg viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div><div><b>درصد</b></div></div>
+    <div class="tool" data-tool="average"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16l4-8 4 4 4-6"/></svg></div><div><b>میانگین</b></div></div>
+    <div class="tool" data-tool="power"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></div><div><b>توان</b></div></div>
+    <div class="tool" data-tool="factorial"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/></svg></div><div><b>فاکتوریل</b></div></div>
+    <div class="tool" data-tool="gcd"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 8.5l7 7"/></svg></div><div><b>ب.م.م</b></div></div>
+    <div class="tool" data-tool="proportion"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M4 7h6M4 17h6M14 7h6M14 17h6M8 7v10M16 7v10"/></svg></div><div><b>تناسب</b></div></div>
+    <div class="tool" data-tool="random"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><circle cx="8" cy="8" r="1.5"/><circle cx="16" cy="8" r="1.5"/><circle cx="12" cy="12" r="1.5"/></svg></div><div><b>عدد تصادفی</b></div></div>
+    <div class="tool" data-tool="roman"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><div><b>اعداد رومی</b></div></div>
   </div>
 
-  <div class="section">مالی</div>
+  <div class="section">تبدیل واحد</div>
   <div class="tool-grid">
-    <div class="tool" data-tool="discount"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M20.6 4.6a2 2 0 0 0-2.8 0L4.6 17.8a2 2 0 0 0 0 2.8l.2.2a2 2 0 0 0 2.8 0L20.8 7.6a2 2 0 0 0 0-2.8l-.2-.2z"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/></svg></div><div><b>تخفیف</b></div></div>
-    <div class="tool" data-tool="tip"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></div><div><b>انعام</b></div></div>
-    <div class="tool" data-tool="interest"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-6 4 3 5-7"/></svg></div><div><b>سود ساده</b></div></div>
-    <div class="tool" data-tool="vat"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg></div><div><b>مالیات</b></div></div>
+    <div class="tool" data-tool="convLength"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M2 12h20M6 8v8M10 10v4M14 8v8"/></svg></div><div><b>طول</b></div></div>
+    <div class="tool" data-tool="convWeight"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 10l7-7 7 7"/></svg></div><div><b>وزن</b></div></div>
+    <div class="tool" data-tool="convTemp"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></div><div><b>دما</b></div></div>
+    <div class="tool" data-tool="convSpeed"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><div><b>سرعت</b></div></div>
+    <div class="tool" data-tool="convArea"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/></svg></div><div><b>مساحت</b></div></div>
+    <div class="tool" data-tool="convData"><div class="tool-icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/></svg></div><div><b>داده</b></div></div>
+    <div class="tool" data-tool="convTime"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><b>زمان</b></div></div>
+    <div class="tool" data-tool="convVolume"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div><b>حجم</b></div></div>
   </div>
 
-  <div class="section">ابزارهای کاربردی</div>
+  <div class="section">ابزارهای کاربردی جهان</div>
   <div class="tool-grid">
     <div class="tool" data-tool="weather"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div><div><b>آب‌وهوا</b></div></div>
+    <div class="tool" data-tool="airquality"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/></svg></div><div><b>کیفیت هوا</b></div></div>
+    <div class="tool" data-tool="sunrise"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg></div><div><b>طلوع و غروب</b></div></div>
+    <div class="tool" data-tool="uv"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></svg></div><div><b>شاخص UV</b></div></div>
+    <div class="tool" data-tool="elevation"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M2 20h20L12 4 2 20z"/></svg></div><div><b>ارتفاع</b></div></div>
+    <div class="tool" data-tool="iss"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg></div><div><b>موقعیت ISS</b></div></div>
+    <div class="tool" data-tool="currency"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M8 10h8"/></svg></div><div><b>تبدیل ارز</b></div></div>
+    <div class="tool" data-tool="country"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg></div><div><b>اطلاعات کشور</b></div></div>
     <div class="tool" data-tool="earthquake"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M2 12h3l3-9 4 18 3-9h5"/></svg></div><div><b>زلزله</b></div></div>
-    <div class="tool" data-tool="constants"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg></div><div><b>ثابت‌ها</b></div></div>
-    <div class="tool" data-tool="password"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div><b>رمز تصادفی</b></div></div>
-    <div class="tool" data-tool="color"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20"/></svg></div><div><b>کد رنگ</b></div></div>
-    <div class="tool" data-tool="stopwatch"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6M12 2v3"/></svg></div><div><b>کرنومتر</b></div></div>
+    <div class="tool" data-tool="worldclock"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><b>ساعت جهانی</b></div></div>
+    <div class="tool" data-tool="discount"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M20.6 4.6a2 2 0 0 0-2.8 0L4.6 17.8a2 2 0 0 0 0 2.8l.2.2a2 2 0 0 0 2.8 0L20.8 7.6a2 2 0 0 0 0-2.8l-.2-.2z"/></svg></div><div><b>تخفیف</b></div></div>
+    <div class="tool" data-tool="tip"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg></div><div><b>انعام</b></div></div>
+    <div class="tool" data-tool="interest"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-6 4 3 5-7"/></svg></div><div><b>سود ساده</b></div></div>
+    <div class="tool" data-tool="vat"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><div><b>مالیات</b></div></div>
+    <div class="tool" data-tool="age"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><b>سن</b></div></div>
+    <div class="tool" data-tool="daysBetween"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><b>روز بین تاریخ</b></div></div>
+    <div class="tool" data-tool="compoundInterest"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><b>سود مرکب</b></div></div>
+    <div class="tool" data-tool="emi"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01"/></svg></div><div><b>قسط وام (EMI)</b></div></div>
+    <div class="tool" data-tool="fuel"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M3 22h12M5 2h8v14H5zM17 9h2a2 2 0 0 1 2 2v7a1 1 0 0 1-1 1h-2"/></svg></div><div><b>مصرف سوخت</b></div></div>
+    <div class="tool" data-tool="pace"><div class="tool-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><div><b>سرعت دویدن</b></div></div>
+    <div class="tool" data-tool="password"><div class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div><b>تولید رمز عبور</b></div></div>
+    <div class="tool" data-tool="timezone"><div class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><b>منطقه زمانی</b></div></div>
   </div>
 </div>
 
@@ -343,7 +337,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
   </div>
 </div>
 
-<div class="bottom-left"><b>Neshan Earth</b></div>
 <div id="backTo3D">بازگشت به کره سه‌بعدی</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -363,25 +356,30 @@ function init(){
   scene=new THREE.Scene();
   camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,1000);
   camera.position.set(0,0,14);
-  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:"high-performance"});
   renderer.setSize(innerWidth,innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.outputEncoding=THREE.sRGBEncoding;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
 
   const starGeo=new THREE.BufferGeometry();
-  const starPos=new Float32Array(2000*3);
-  for(let i=0;i<2000;i++){
-    const r=80+Math.random()*100,t=Math.random()*Math.PI*2,p=Math.acos(2*Math.random()-1);
-    starPos[i*3]=r*Math.sin(p)*Math.cos(t); starPos[i*3+1]=r*Math.sin(p)*Math.sin(t); starPos[i*3+2]=r*Math.cos(p);
+  const starPos=new Float32Array(900*3);
+  for(let i=0;i<900;i++){
+    const r=70+Math.random()*90,t=Math.random()*Math.PI*2,p=Math.acos(2*Math.random()-1);
+    starPos[i*3]=r*Math.sin(p)*Math.cos(t);
+    starPos[i*3+1]=r*Math.sin(p)*Math.sin(t);
+    starPos[i*3+2]=r*Math.cos(p);
   }
   starGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));
-  scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xb8d4c8,size:0.28,transparent:true,opacity:0.45})));
+  scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xb8d4c8,size:0.24,transparent:true,opacity:0.38})));
 
   scene.add(new THREE.AmbientLight(0xffffff,0.55));
-  const sun=new THREE.DirectionalLight(0xffffff,1.1); sun.position.set(5,3,5); scene.add(sun);
+  const sun=new THREE.DirectionalLight(0xffffff,1.15);
+  sun.position.set(5,3,5);
+  scene.add(sun);
 
-  const loader=new THREE.TextureLoader(); loader.crossOrigin='anonymous';
+  const loader=new THREE.TextureLoader();
+  loader.crossOrigin='anonymous';
   const dayTex=loader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/2_no_clouds_4k.jpg',hideLoader);
   const bumpTex=loader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/elev_bump_4k.jpg');
   const specTex=loader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/water_4k.png');
@@ -389,22 +387,44 @@ function init(){
   const nightTex=loader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/5_night_8k.jpg');
   window.__tex={day:dayTex,bump:bumpTex,spec:specTex,clouds:cloudTex,night:nightTex};
 
-  earth=new THREE.Mesh(new THREE.SphereGeometry(EARTH_R,128,128),new THREE.MeshPhongMaterial({map:dayTex,bumpMap:bumpTex,bumpScale:0.04,specularMap:specTex,specular:new THREE.Color(0x222a25),shininess:12}));
+  earth=new THREE.Mesh(
+    new THREE.SphereGeometry(EARTH_R,80,80),
+    new THREE.MeshPhongMaterial({
+      map:dayTex,bumpMap:bumpTex,bumpScale:0.035,
+      specularMap:specTex,specular:new THREE.Color(0x222a25),shininess:11
+    })
+  );
   scene.add(earth);
-  clouds=new THREE.Mesh(new THREE.SphereGeometry(EARTH_R*1.008,96,96),new THREE.MeshPhongMaterial({map:cloudTex,transparent:true,opacity:0.32,depthWrite:false}));
+
+  clouds=new THREE.Mesh(
+    new THREE.SphereGeometry(EARTH_R*1.008,56,56),
+    new THREE.MeshPhongMaterial({map:cloudTex,transparent:true,opacity:0.28,depthWrite:false})
+  );
   scene.add(clouds);
-  atmosphere=new THREE.Mesh(new THREE.SphereGeometry(EARTH_R*1.05,64,64),new THREE.ShaderMaterial({
-    vertexShader:`varying vec3 vNormal;void main(){vNormal=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec3 vNormal;void main(){float i=pow(0.65-dot(vNormal,vec3(0,0,1.)),3.2);gl_FragColor=vec4(0.5,0.8,0.95,1.)*i*0.85;}`,
-    blending:THREE.AdditiveBlending,side:THREE.BackSide,transparent:true
-  }));
+
+  atmosphere=new THREE.Mesh(
+    new THREE.SphereGeometry(EARTH_R*1.05,40,40),
+    new THREE.ShaderMaterial({
+      vertexShader:`varying vec3 vNormal;void main(){vNormal=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`varying vec3 vNormal;void main(){float i=pow(0.65-dot(vNormal,vec3(0,0,1.)),3.2);gl_FragColor=vec4(0.5,0.8,0.95,1.)*i*0.85;}`,
+      blending:THREE.AdditiveBlending,side:THREE.BackSide,transparent:true
+    })
+  );
   scene.add(atmosphere);
 
   controls=new THREE.OrbitControls(camera,renderer.domElement);
-  controls.enableDamping=true; controls.dampingFactor=0.07;
-  controls.minDistance=5.35; controls.maxDistance=32; controls.rotateSpeed=0.4; controls.zoomSpeed=0.9;
+  controls.enableDamping=true;
+  controls.dampingFactor=0.08;
+  controls.minDistance=5.4;
+  controls.maxDistance=30;
+  controls.rotateSpeed=0.42;
+  controls.zoomSpeed=0.95;
 
-  window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+  window.addEventListener('resize',()=>{
+    camera.aspect=innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+  });
 
   let down=null;
   renderer.domElement.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY,t:performance.now()});
@@ -415,23 +435,24 @@ function init(){
   });
 
   setupUI();
-  setTimeout(hideLoader,7000);
+  setTimeout(hideLoader,5500);
 }
 
-function hideLoader(){const l=document.getElementById('loader');if(l){l.style.opacity='0';setTimeout(()=>l.remove(),400);}}
+function hideLoader(){
+  const l=document.getElementById('loader');
+  if(l){l.style.opacity='0';setTimeout(()=>l.remove(),400);}
+}
 
 function animate(){
   requestAnimationFrame(animate);
-  if(clouds&&clouds.visible) clouds.rotation.y+=0.0002;
+  if(clouds && clouds.visible) clouds.rotation.y+=0.00016;
   controls.autoRotate=autoRotate;
   controls.update();
 
-  // سوئیچ خودکار ۳D → ۲D
   if(!is2D && autoSwitchEnabled){
     const dist=camera.position.distanceTo(controls.target);
-    if(dist<5.65) autoSwitchTo2D();
+    if(dist<5.7) autoSwitchTo2D();
   }
-
   if(!is2D) renderer.render(scene,camera);
 }
 
@@ -445,14 +466,13 @@ function autoSwitchTo2D(){
   document.getElementById('globeCanvas').style.display='none';
   document.getElementById('map2d').style.display='block';
   document.getElementById('backTo3D').style.display='flex';
-  document.querySelector('.side-controls').style.display='none';
 
   if(!map2d){
-    map2d=L.map('map2d',{zoomControl:false,fadeAnimation:true});
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(map2d);
+    map2d=L.map('map2d',{zoomControl:false,fadeAnimation:true,preferCanvas:true});
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
+      maxZoom:19,maxNativeZoom:18,attribution:'Esri'
+    }).addTo(map2d);
     map2d.on('click',e=>showPopup(e.latlng.lat,e.latlng.lng,e.originalEvent.clientX,e.originalEvent.clientY));
-
-    // سوئیچ خودکار ۲D → ۳D وقتی زوم اوت شد
     map2d.on('zoomend',()=>{
       if(is2D && autoSwitchEnabled && map2d.getZoom()<=6){
         const c=map2d.getCenter();
@@ -462,8 +482,8 @@ function autoSwitchTo2D(){
   }
 
   const dist=camera.position.distanceTo(controls.target);
-  let zoom=Math.round(18-(dist-5.35)*8);
-  zoom=Math.max(10,Math.min(18,zoom));
+  let zoom=Math.round(17.5-(dist-5.4)*7.5);
+  zoom=Math.max(9,Math.min(18,zoom));
   map2d.setView([lat,lon],zoom,{animate:false});
   clearMeasure();
 }
@@ -473,13 +493,12 @@ function switchTo3DFrom2D(lat,lon){
   document.getElementById('globeCanvas').style.display='block';
   document.getElementById('map2d').style.display='none';
   document.getElementById('backTo3D').style.display='none';
-  document.querySelector('.side-controls').style.display='flex';
 
-  // موقعیت دوربین را نرم تنظیم کن
   const target=latLonToVec(lat,lon,EARTH_R*1.02);
   const dest=target.clone().normalize().multiplyScalar(11);
   camera.position.copy(dest);
   controls.target.set(0,0,0);
+  controls.update();
   clearMeasure();
 }
 
@@ -503,8 +522,8 @@ function showPopup(lat,lon,x,y){
   document.getElementById('geoLat').textContent=lat.toFixed(4)+(lat>=0?' شمالی':' جنوبی');
   document.getElementById('geoLon').textContent=lon.toFixed(4)+(lon>=0?' شرقی':' غربی');
   const pop=document.getElementById('geoPop');
-  pop.style.left=Math.min(x+12,innerWidth-250)+'px';
-  pop.style.top=Math.min(y+12,innerHeight-180)+'px';
+  pop.style.left=Math.min(x+12,innerWidth-230)+'px';
+  pop.style.top=Math.min(y+12,innerHeight-160)+'px';
   pop.classList.add('show');
 }
 
@@ -521,14 +540,14 @@ function fmtDist(km){return km<1?Math.round(km*1000).toLocaleString('fa-IR')+' �
 
 function addMeasurePoint(lat,lon){
   measurePts.push({lat,lon});
-  const m=new THREE.Mesh(new THREE.SphereGeometry(0.045,12,12),new THREE.MeshBasicMaterial({color:0xc98a3e}));
+  const m=new THREE.Mesh(new THREE.SphereGeometry(0.04,10,10),new THREE.MeshBasicMaterial({color:0xc98a3e}));
   m.position.copy(latLonToVec(lat,lon,EARTH_R*1.012));
   scene.add(m); measureEnts.push(m);
   if(measurePts.length>1){
     const a=measurePts[measurePts.length-2];
     const pA=latLonToVec(a.lat,a.lon,EARTH_R*1.012),pB=latLonToVec(lat,lon,EARTH_R*1.012);
     const pts=[];
-    for(let i=0;i<=40;i++) pts.push(new THREE.Vector3().copy(pA).lerp(pB,i/40).normalize().multiplyScalar(EARTH_R*1.012));
+    for(let i=0;i<=28;i++) pts.push(new THREE.Vector3().copy(pA).lerp(pB,i/28).normalize().multiplyScalar(EARTH_R*1.012));
     const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xc9483a}));
     scene.add(line); measureEnts.push(line);
   }
@@ -536,23 +555,65 @@ function addMeasurePoint(lat,lon){
   for(let i=1;i<measurePts.length;i++) total+=haversine(measurePts[i-1].lat,measurePts[i-1].lon,measurePts[i].lat,measurePts[i].lon);
   document.getElementById('measureVal').textContent=fmtDist(total);
 }
-function clearMeasure(){measureEnts.forEach(e=>scene.remove(e));measureEnts=[];measurePts=[];}
+function clearMeasure(){
+  measureEnts.forEach(e=>scene.remove(e));
+  measureEnts=[];
+  measurePts=[];
+}
 
 function flyTo(lat,lon){
-  if(is2D&&map2d){map2d.flyTo([lat,lon],12);return;}
+  if(is2D&&map2d){map2d.flyTo([lat,lon],12,{duration:1.1});return;}
   const target=latLonToVec(lat,lon,EARTH_R*1.02);
   const dist=camera.position.distanceTo(controls.target);
   const dest=target.clone().normalize().multiplyScalar(Math.max(dist,7.2));
   const start=camera.position.clone();
   let t0=null;
-  (function step(ts){if(!t0)t0=ts;const p=Math.min((ts-t0)/1000,1),e=1-Math.pow(1-p,3);camera.position.lerpVectors(start,dest,e);if(p<1)requestAnimationFrame(step);})(performance.now());
+  (function step(ts){
+    if(!t0)t0=ts;
+    const p=Math.min((ts-t0)/900,1),e=1-Math.pow(1-p,3);
+    camera.position.lerpVectors(start,dest,e);
+    if(p<1)requestAnimationFrame(step);
+  })(performance.now());
 }
 
 function setBasemap(mode){
   const t=window.__tex;
-  if(mode==='satellite'){earth.material.map=t.day;earth.material.bumpMap=t.bump;earth.material.specularMap=t.spec;earth.material.color.set(0xffffff);earth.material.shininess=12;clouds.visible=true;atmosphere.visible=true;}
-  else if(mode==='night'){earth.material.map=t.night;earth.material.bumpMap=null;earth.material.specularMap=null;earth.material.shininess=0;clouds.visible=false;}
-  else{earth.material.map=t.bump;earth.material.bumpMap=t.bump;earth.material.specularMap=null;earth.material.color.set(0xcbd9c9);earth.material.shininess=2;clouds.visible=false;atmosphere.visible=false;}
+  if(mode==='satellite'){
+    earth.material.map=t.day;
+    earth.material.bumpMap=t.bump;
+    earth.material.specularMap=t.spec;
+    earth.material.color.set(0xffffff);
+    earth.material.emissive.set(0x000000);
+    earth.material.shininess=11;
+    clouds.visible=true;
+    atmosphere.visible=true;
+  }else if(mode==='night'){
+    earth.material.map=t.night;
+    earth.material.bumpMap=null;
+    earth.material.specularMap=null;
+    earth.material.color.set(0xffffff);
+    earth.material.emissive.set(0x000000);
+    earth.material.shininess=0;
+    clouds.visible=false;
+  }else if(mode==='heat'){
+    earth.material.map=t.day;
+    earth.material.bumpMap=t.bump;
+    earth.material.specularMap=null;
+    earth.material.color.set(0xff6b35);
+    earth.material.emissive.set(0x331100);
+    earth.material.shininess=4;
+    clouds.visible=false;
+    atmosphere.visible=true;
+  }else{
+    earth.material.map=t.bump;
+    earth.material.bumpMap=t.bump;
+    earth.material.specularMap=null;
+    earth.material.color.set(0xcbd9c9);
+    earth.material.emissive.set(0x000000);
+    earth.material.shininess=2;
+    clouds.visible=false;
+    atmosphere.visible=false;
+  }
   earth.material.needsUpdate=true;
 }
 
@@ -561,13 +622,17 @@ function switchTo3D(){
   document.getElementById('globeCanvas').style.display='block';
   document.getElementById('map2d').style.display='none';
   document.getElementById('backTo3D').style.display='none';
-  document.querySelector('.side-controls').style.display='flex';
   clearMeasure();
 }
 
 function setupUI(){
-  document.getElementById('menuBtn').onclick=()=>{document.getElementById('panel').classList.add('open');document.getElementById('overlay').classList.add('show');};
-  document.getElementById('overlay').onclick=()=>{document.getElementById('panel').classList.remove('open');document.getElementById('overlay').classList.remove('show');};
+  const openPanel=()=>{document.getElementById('panel').classList.add('open');document.getElementById('overlay').classList.add('show');};
+  document.getElementById('menuBtn').onclick=openPanel;
+  document.getElementById('menuDockBtn').onclick=openPanel;
+  document.getElementById('overlay').onclick=()=>{
+    document.getElementById('panel').classList.remove('open');
+    document.getElementById('overlay').classList.remove('show');
+  };
 
   document.querySelectorAll('.tool').forEach(el=>{
     el.onclick=()=>{
@@ -585,7 +650,7 @@ function setupUI(){
   document.getElementById('quickMeasureBtn').onclick=startMeasure;
   document.getElementById('pinBtn').onclick=()=>{
     if(!lastPos) return;
-    const m=new THREE.Mesh(new THREE.SphereGeometry(0.06,12,12),new THREE.MeshBasicMaterial({color:0x1f7a5c}));
+    const m=new THREE.Mesh(new THREE.SphereGeometry(0.055,10,10),new THREE.MeshBasicMaterial({color:0x1a7a5a}));
     m.position.copy(latLonToVec(lastPos.lat,lastPos.lon,EARTH_R*1.015));
     scene.add(m); pins.push(m);
   };
@@ -594,7 +659,7 @@ function setupUI(){
     if(is2D&&map2d) map2d.zoomIn();
     else{
       const dir=new THREE.Vector3().subVectors(camera.position,controls.target).normalize();
-      const d=Math.max(controls.minDistance,camera.position.distanceTo(controls.target)-1.6);
+      const d=Math.max(controls.minDistance,camera.position.distanceTo(controls.target)-1.5);
       camera.position.copy(controls.target).add(dir.multiplyScalar(d));
     }
   };
@@ -602,7 +667,7 @@ function setupUI(){
     if(is2D&&map2d) map2d.zoomOut();
     else{
       const dir=new THREE.Vector3().subVectors(camera.position,controls.target).normalize();
-      const d=Math.min(controls.maxDistance,camera.position.distanceTo(controls.target)+2.0);
+      const d=Math.min(controls.maxDistance,camera.position.distanceTo(controls.target)+1.9);
       camera.position.copy(controls.target).add(dir.multiplyScalar(d));
     }
   };
@@ -614,16 +679,26 @@ function setupUI(){
   document.getElementById('homeBtn').onclick=()=>{
     const start=camera.position.clone();
     let t0=null;
-    (function step(ts){if(!t0)t0=ts;const p=Math.min((ts-t0)/900,1),e=1-Math.pow(1-p,3);camera.position.lerpVectors(start,new THREE.Vector3(0,0,14),e);controls.target.set(0,0,0);if(p<1)requestAnimationFrame(step);})(performance.now());
+    (function step(ts){
+      if(!t0)t0=ts;
+      const p=Math.min((ts-t0)/850,1),e=1-Math.pow(1-p,3);
+      camera.position.lerpVectors(start,new THREE.Vector3(0,0,14),e);
+      controls.target.set(0,0,0);
+      if(p<1)requestAnimationFrame(step);
+    })(performance.now());
   };
   document.getElementById('fullscreenBtn').onclick=()=>{
     if(!document.fullscreenElement) document.documentElement.requestFullscreen();
     else document.exitFullscreen();
   };
 
-  document.getElementById('layersBtn').onclick=e=>{e.stopPropagation();document.getElementById('layersPop').classList.toggle('show');};
+  document.getElementById('layersBtn').onclick=e=>{
+    e.stopPropagation();
+    document.getElementById('layersPop').classList.toggle('show');
+  };
   document.addEventListener('click',e=>{
-    if(!document.getElementById('layersPop').contains(e.target)&&e.target.id!=='layersBtn') document.getElementById('layersPop').classList.remove('show');
+    if(!document.getElementById('layersPop').contains(e.target)&&e.target.id!=='layersBtn')
+      document.getElementById('layersPop').classList.remove('show');
   });
   document.querySelectorAll('.layer-opt').forEach(o=>{
     o.onclick=()=>{
@@ -651,10 +726,20 @@ function setupUI(){
     for(let i=1;i<measurePts.length;i++) total+=haversine(measurePts[i-1].lat,measurePts[i-1].lon,measurePts[i].lat,measurePts[i].lon);
     document.getElementById('measureVal').textContent=fmtDist(total);
   };
-  document.getElementById('measureStop').onclick=()=>{measureActive=false;document.getElementById('measureHud').classList.remove('show');};
+  document.getElementById('measureStop').onclick=()=>{
+    measureActive=false;
+    document.getElementById('measureHud').classList.remove('show');
+  };
 
-  document.getElementById('geoWeather').onclick=()=>{document.getElementById('geoPop').classList.remove('show');openModal('weather');if(lastPos)fetchWeather(lastPos.lat,lastPos.lon,'مکان انتخابی');};
-  document.getElementById('geoMeasure').onclick=()=>{document.getElementById('geoPop').classList.remove('show');startMeasure();};
+  document.getElementById('geoWeather').onclick=()=>{
+    document.getElementById('geoPop').classList.remove('show');
+    openModal('weather');
+    if(lastPos) fetchWeather(lastPos.lat,lastPos.lon,'مکان انتخابی');
+  };
+  document.getElementById('geoMeasure').onclick=()=>{
+    document.getElementById('geoPop').classList.remove('show');
+    startMeasure();
+  };
 
   document.getElementById('modalBack').onclick=e=>{if(e.target.id==='modalBack')closeModal();};
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);
@@ -675,13 +760,17 @@ function setupUI(){
           const d=document.createElement('div');
           d.className='result-item';
           d.innerHTML=`<b>${item.display_name.split(',')[0]}</b><span>${item.display_name}</span>`;
-          d.onclick=()=>{flyTo(+item.lat,+item.lon);box.classList.remove('open');document.getElementById('searchInput').value=item.display_name.split(',')[0];};
+          d.onclick=()=>{
+            flyTo(+item.lat,+item.lon);
+            box.classList.remove('open');
+            document.getElementById('searchInput').value=item.display_name.split(',')[0];
+          };
           box.appendChild(d);
         });
         box.classList.add('open');
       }catch{}
       document.getElementById('searchSpinner').classList.remove('show');
-    },400);
+    },380);
   };
 
   const keys=['C','(',')','⌫','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','%','+','='];
@@ -694,7 +783,10 @@ function setupUI(){
     b.onclick=()=>{
       if(k==='C') expr='';
       else if(k==='⌫') expr=expr.slice(0,-1);
-      else if(k==='='){try{expr=String(Function('"use strict";return ('+expr.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-')+')')());}catch{expr='خطا';}}
+      else if(k==='='){
+        try{expr=String(Function('"use strict";return ('+expr.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-')+')')());}
+        catch{expr='خطا';}
+      }
       else expr+=k;
       document.getElementById('calcScreen').textContent=expr||'0';
     };
@@ -713,7 +805,12 @@ function setupUI(){
   };
 }
 
-function startMeasure(){measureActive=true;clearMeasure();document.getElementById('measureHud').classList.add('show');document.getElementById('measureVal').textContent='۰ متر';}
+function startMeasure(){
+  measureActive=true;
+  clearMeasure();
+  document.getElementById('measureHud').classList.add('show');
+  document.getElementById('measureVal').textContent='۰ متر';
+}
 
 function openModal(key){
   document.querySelectorAll('.modal').forEach(m=>m.style.display='none');
@@ -725,225 +822,72 @@ function openModal(key){
 function closeModal(){document.getElementById('modalBack').classList.remove('show');}
 
 function openTool(id){
-  const body=document.getElementById('modalBody'), title=document.getElementById('modalTitle'), sub=document.getElementById('modalSub');
+  const body=document.getElementById('modalBody');
+  const title=document.getElementById('modalTitle');
+  const sub=document.getElementById('modalSub');
   document.querySelectorAll('.modal').forEach(m=>m.style.display='none');
   document.getElementById('modalGeneric').style.display='block';
   document.getElementById('modalBack').classList.add('show');
 
   const tools={
-    bearing:{title:'زاویه و جهت',sub:'آزیموت بین دو نقطه',html:`
-      <div class="field"><label>عرض نقطه ۱</label><input type="number" id="bLat1" step="any"></div>
-      <div class="field"><label>طول نقطه ۱</label><input type="number" id="bLon1" step="any"></div>
-      <div class="field"><label>عرض نقطه ۲</label><input type="number" id="bLat2" step="any"></div>
-      <div class="field"><label>طول نقطه ۲</label><input type="number" id="bLon2" step="any"></div>
-      <button class="btn-primary" onclick="calcBearing()">محاسبه</button>
-      <div class="result-box" id="bRes"><div class="big num" id="bVal">--</div></div>`},
-    percent:{title:'محاسبه درصد',sub:'',html:`
-      <div class="field"><label>عدد</label><input type="number" id="pNum"></div>
-      <div class="field"><label>درصد</label><input type="number" id="pPct"></div>
-      <button class="btn-primary" onclick="document.getElementById('pRes').classList.add('show');document.getElementById('pVal').textContent=((+pNum.value)*(+pPct.value)/100).toFixed(2)">محاسبه</button>
-      <div class="result-box" id="pRes"><div class="big num" id="pVal">--</div></div>`},
-    average:{title:'میانگین',sub:'اعداد را با کاما جدا کنید',html:`
-      <div class="field"><label>اعداد</label><input type="text" id="avgIn" placeholder="12,15,18,20"></div>
-      <button class="btn-primary" onclick="const a=avgIn.value.split(',').map(Number).filter(n=>!isNaN(n));document.getElementById('avgRes').classList.add('show');document.getElementById('avgVal').textContent=(a.reduce((s,n)=>s+n,0)/a.length).toFixed(2)">محاسبه</button>
-      <div class="result-box" id="avgRes"><div class="big num" id="avgVal">--</div></div>`},
-    proportion:{title:'تناسب',sub:'a / b = c / x',html:`
-      <div class="field"><label>a</label><input type="number" id="prA"></div>
-      <div class="field"><label>b</label><input type="number" id="prB"></div>
-      <div class="field"><label>c</label><input type="number" id="prC"></div>
-      <button class="btn-primary" onclick="document.getElementById('prRes').classList.add('show');document.getElementById('prVal').textContent=((+prC.value)*(+prB.value)/(+prA.value)).toFixed(4)">پیدا کردن x</button>
-      <div class="result-box" id="prRes"><div class="big num" id="prVal">--</div></div>`},
-    factorial:{title:'فاکتوریل',sub:'n!',html:`
-      <div class="field"><label>n (۰ تا ۲۰)</label><input type="number" id="facN" min="0" max="20"></div>
-      <button class="btn-primary" onclick="let n=+facN.value,r=1;for(let i=2;i<=n;i++)r*=i;document.getElementById('facRes').classList.add('show');document.getElementById('facVal').textContent=r">محاسبه</button>
-      <div class="result-box" id="facRes"><div class="big num" id="facVal">--</div></div>`},
-    power:{title:'توان و ریشه',sub:'',html:`
-      <div class="field"><label>پایه</label><input type="number" id="powB"></div>
-      <div class="field"><label>توان</label><input type="number" id="powE"></div>
-      <button class="btn-primary" onclick="document.getElementById('powRes').classList.add('show');document.getElementById('powVal').textContent=Math.pow(+powB.value,+powE.value)">محاسبه</button>
-      <div class="result-box" id="powRes"><div class="big num" id="powVal">--</div></div>`},
-    random:{title:'عدد تصادفی',sub:'',html:`
-      <div class="field"><label>از</label><input type="number" id="rndMin" value="1"></div>
-      <div class="field"><label>تا</label><input type="number" id="rndMax" value="100"></div>
-      <button class="btn-primary" onclick="document.getElementById('rndRes').classList.add('show');document.getElementById('rndVal').textContent=Math.floor(Math.random()*(+rndMax.value-+rndMin.value+1))+ +rndMin.value">تولید</button>
-      <div class="result-box" id="rndRes"><div class="big num" id="rndVal">--</div></div>`},
-    gcd:{title:'ب.م.م و ک.م.م',sub:'',html:`
-      <div class="field"><label>عدد اول</label><input type="number" id="gA"></div>
-      <div class="field"><label>عدد دوم</label><input type="number" id="gB"></div>
-      <button class="btn-primary" onclick="let a=+gA.value,b=+gB.value;const gcd=(x,y)=>y?gcd(y,x%y):x;const g=gcd(a,b);document.getElementById('gRes').classList.add('show');document.getElementById('gVal').innerHTML='ب.م.م: '+g+'<br>ک.م.م: '+(a*b/g)">محاسبه</button>
-      <div class="result-box" id="gRes"><div class="big" id="gVal" style="font-size:15px">--</div></div>`},
-    convLength:makeConv('طول',{m:1,km:1000,cm:0.01,mm:0.001,mi:1609.34,ft:0.3048,yd:0.9144,in:0.0254}),
-    convWeight:makeConv('وزن',{kg:1,g:0.001,mg:1e-6,lb:0.453592,oz:0.0283495,ton:1000}),
-    convTemp:{title:'تبدیل دما',sub:'',html:`
-      <div class="field"><label>مقدار</label><input type="number" id="tmpV" value="25"></div>
-      <div class="field"><label>از</label><select id="tmpFrom"><option>C</option><option>F</option><option>K</option></select></div>
-      <div class="field"><label>به</label><select id="tmpTo"><option>C</option><option>F</option><option>K</option></select></div>
-      <button class="btn-primary" onclick="convTemp()">تبدیل</button>
-      <div class="result-box" id="tmpRes"><div class="big num" id="tmpVal">--</div></div>`},
-    convSpeed:makeConv('سرعت',{'km/h':1,'m/s':3.6,mph:1.60934,knot:1.852}),
-    convArea:makeConv('مساحت',{m2:1,km2:1e6,ha:10000,acre:4046.86,ft2:0.092903}),
-    convVolume:makeConv('حجم',{l:1,ml:0.001,m3:1000,gal:3.78541,cup:0.236588}),
-    convData:makeConv('داده',{B:1,KB:1024,MB:1048576,GB:1073741824,TB:1099511627776}),
-    convTime:makeConv('زمان',{s:1,min:60,h:3600,day:86400,week:604800}),
-    convPressure:makeConv('فشار',{Pa:1,kPa:1000,bar:1e5,atm:101325,psi:6894.76}),
-    convEnergy:makeConv('انرژی',{J:1,kJ:1000,cal:4.184,kcal:4184,Wh:3600,kWh:3.6e6}),
-    convAngle:makeConv('زاویه',{deg:1,rad:180/Math.PI,grad:0.9}),
-    convFuel:makeConv('مصرف سوخت',{'L/100km':1,'km/L':100,'mpg':235.215}),
-    circle:{title:'دایره',sub:'',html:`
-      <div class="field"><label>شعاع</label><input type="number" id="cirR"></div>
-      <button class="btn-primary" onclick="const r=+cirR.value;document.getElementById('cirRes').classList.add('show');document.getElementById('cirVal').innerHTML='محیط: '+(2*Math.PI*r).toFixed(2)+'<br>مساحت: '+(Math.PI*r*r).toFixed(2)">محاسبه</button>
-      <div class="result-box" id="cirRes"><div class="big" id="cirVal" style="font-size:15px">--</div></div>`},
-    triangle:{title:'مثلث',sub:'سه ضلع',html:`
-      <div class="field"><label>ضلع a</label><input type="number" id="trA"></div>
-      <div class="field"><label>ضلع b</label><input type="number" id="trB"></div>
-      <div class="field"><label>ضلع c</label><input type="number" id="trC"></div>
-      <button class="btn-primary" onclick="const a=+trA.value,b=+trB.value,c=+trC.value,s=(a+b+c)/2;document.getElementById('trRes').classList.add('show');document.getElementById('trVal').textContent=Math.sqrt(s*(s-a)*(s-b)*(s-c)).toFixed(2)">مساحت (هرون)</button>
-      <div class="result-box" id="trRes"><div class="big num" id="trVal">--</div></div>`},
-    rectangle:{title:'مستطیل',sub:'',html:`
-      <div class="field"><label>طول</label><input type="number" id="recL"></div>
-      <div class="field"><label>عرض</label><input type="number" id="recW"></div>
-      <button class="btn-primary" onclick="document.getElementById('recRes').classList.add('show');document.getElementById('recVal').innerHTML='محیط: '+(2*(+recL.value+(+recW.value))).toFixed(1)+'<br>مساحت: '+(+recL.value*(+recW.value)).toFixed(1)">محاسبه</button>
-      <div class="result-box" id="recRes"><div class="big" id="recVal" style="font-size:15px">--</div></div>`},
-    sphere:{title:'کره',sub:'',html:`
-      <div class="field"><label>شعاع</label><input type="number" id="sphR"></div>
-      <button class="btn-primary" onclick="const r=+sphR.value;document.getElementById('sphRes').classList.add('show');document.getElementById('sphVal').innerHTML='حجم: '+((4/3)*Math.PI*r*r*r).toFixed(2)+'<br>مساحت: '+(4*Math.PI*r*r).toFixed(2)">محاسبه</button>
-      <div class="result-box" id="sphRes"><div class="big" id="sphVal" style="font-size:15px">--</div></div>`},
-    cylinder:{title:'استوانه',sub:'',html:`
-      <div class="field"><label>شعاع</label><input type="number" id="cylR"></div>
-      <div class="field"><label>ارتفاع</label><input type="number" id="cylH"></div>
-      <button class="btn-primary" onclick="const r=+cylR.value,h=+cylH.value;document.getElementById('cylRes').classList.add('show');document.getElementById('cylVal').innerHTML='حجم: '+(Math.PI*r*r*h).toFixed(2)+'<br>مساحت جانبی: '+(2*Math.PI*r*h).toFixed(2)">محاسبه</button>
-      <div class="result-box" id="cylRes"><div class="big" id="cylVal" style="font-size:15px">--</div></div>`},
-    pythagoras:{title:'فیثاغورس',sub:'a² + b² = c²',html:`
-      <div class="field"><label>a</label><input type="number" id="pyA"></div>
-      <div class="field"><label>b</label><input type="number" id="pyB"></div>
-      <button class="btn-primary" onclick="document.getElementById('pyRes').classList.add('show');document.getElementById('pyVal').textContent=Math.sqrt((+pyA.value)**2+(+pyB.value)**2).toFixed(3)">محاسبه c</button>
-      <div class="result-box" id="pyRes"><div class="big num" id="pyVal">--</div></div>`},
-    bmi:{title:'شاخص توده بدنی',sub:'',html:`
-      <div class="field"><label>قد (cm)</label><input type="number" id="bmiH"></div>
-      <div class="field"><label>وزن (kg)</label><input type="number" id="bmiW"></div>
-      <button class="btn-primary" onclick="const h=+bmiH.value/100,w=+bmiW.value,b=w/(h*h);let t=b<18.5?'کمبود وزن':b<25?'نرمال':b<30?'اضافه وزن':'چاقی';document.getElementById('bmiRes').classList.add('show');document.getElementById('bmiVal').textContent=b.toFixed(1);document.getElementById('bmiTag').textContent=t">محاسبه</button>
-      <div class="result-box" id="bmiRes"><div class="big num" id="bmiVal">--</div><div id="bmiTag" style="margin-top:4px"></div></div>`},
-    bodyfat:{title:'درصد چربی بدن',sub:'روش نیروی دریایی',html:`
-      <div class="field"><label>جنسیت</label><select id="bfG"><option value="male">مرد</option><option value="female">زن</option></select></div>
-      <div class="field"><label>قد (cm)</label><input type="number" id="bfH"></div>
-      <div class="field"><label>دور گردن</label><input type="number" id="bfN"></div>
-      <div class="field"><label>دور کمر</label><input type="number" id="bfW"></div>
-      <div class="field" id="bfHipF" style="display:none"><label>دور باسن</label><input type="number" id="bfHip"></div>
-      <button class="btn-primary" onclick="calcBF()">محاسبه</button>
-      <div class="result-box" id="bfRes"><div class="big num" id="bfVal">--</div></div>`},
-    idealWeight:{title:'وزن ایده‌آل',sub:'فرمول Devine',html:`
-      <div class="field"><label>جنسیت</label><select id="iwG"><option value="male">مرد</option><option value="female">زن</option></select></div>
-      <div class="field"><label>قد (cm)</label><input type="number" id="iwH"></div>
-      <button class="btn-primary" onclick="const h=+iwH.value,g=iwG.value;const w=g==='male'?50+0.9*(h-152):45.5+0.9*(h-152);document.getElementById('iwRes').classList.add('show');document.getElementById('iwVal').textContent=w.toFixed(1)+' kg'">محاسبه</button>
-      <div class="result-box" id="iwRes"><div class="big num" id="iwVal">--</div></div>`},
-    water:{title:'آب روزانه پیشنهادی',sub:'تقریبی',html:`
-      <div class="field"><label>وزن (kg)</label><input type="number" id="watW"></div>
-      <button class="btn-primary" onclick="document.getElementById('watRes').classList.add('show');document.getElementById('watVal').textContent=((+watW.value)*0.033).toFixed(1)+' لیتر'">محاسبه</button>
-      <div class="result-box" id="watRes"><div class="big num" id="watVal">--</div></div>`},
-    calorie:{title:'کالری تقریبی پایه',sub:'BMR ساده',html:`
-      <div class="field"><label>وزن (kg)</label><input type="number" id="calW"></div>
-      <div class="field"><label>قد (cm)</label><input type="number" id="calH"></div>
-      <div class="field"><label>سن</label><input type="number" id="calA"></div>
-      <div class="field"><label>جنسیت</label><select id="calG"><option value="male">مرد</option><option value="female">زن</option></select></div>
-      <button class="btn-primary" onclick="const w=+calW.value,h=+calH.value,a=+calA.value,g=calG.value;const b=g==='male'?10*w+6.25*h-5*a+5:10*w+6.25*h-5*a-161;document.getElementById('calRes').classList.add('show');document.getElementById('calVal').textContent=Math.round(b)+' kcal'">محاسبه</button>
-      <div class="result-box" id="calRes"><div class="big num" id="calVal">--</div></div>`},
-    heartrate:{title:'ضربان قلب هدف',sub:'',html:`
-      <div class="field"><label>سن</label><input type="number" id="hrA"></div>
-      <button class="btn-primary" onclick="const max=220-+hrA.value;document.getElementById('hrRes').classList.add('show');document.getElementById('hrVal').innerHTML='حداکثر: '+max+'<br>هدف (۵۰–۸۵٪): '+Math.round(max*0.5)+' – '+Math.round(max*0.85)">محاسبه</button>
-      <div class="result-box" id="hrRes"><div class="big" id="hrVal" style="font-size:14px">--</div></div>`},
-    coordConvert:{title:'تبدیل مختصات',sub:'اعشاری ↔ درجه دقیقه ثانیه',html:`
-      <div class="field"><label>عرض اعشاری</label><input type="number" id="cdLat" step="any"></div>
-      <div class="field"><label>طول اعشاری</label><input type="number" id="cdLon" step="any"></div>
-      <button class="btn-primary" onclick="toDMS()">به DMS</button>
-      <div class="result-box" id="cdRes"><div class="big" id="cdVal" style="font-size:13px">--</div></div>`},
-    age:{title:'محاسبه سن',sub:'',html:`
-      <div class="field"><label>تاریخ تولد</label><input type="date" id="ageD"></div>
-      <button class="btn-primary" onclick="const b=new Date(ageD.value),n=new Date();let y=n.getFullYear()-b.getFullYear();const m=n.getMonth()-b.getMonth();if(m<0||(m===0&&n.getDate()<b.getDate()))y--;document.getElementById('ageRes').classList.add('show');document.getElementById('ageVal').textContent=y+' سال'">محاسبه</button>
-      <div class="result-box" id="ageRes"><div class="big num" id="ageVal">--</div></div>`},
-    daysBetween:{title:'تعداد روز بین دو تاریخ',sub:'',html:`
-      <div class="field"><label>تاریخ اول</label><input type="date" id="db1"></div>
-      <div class="field"><label>تاریخ دوم</label><input type="date" id="db2"></div>
-      <button class="btn-primary" onclick="const d=Math.abs(new Date(db2.value)-new Date(db1.value))/864e5;document.getElementById('dbRes').classList.add('show');document.getElementById('dbVal').textContent=Math.round(d)+' روز'">محاسبه</button>
-      <div class="result-box" id="dbRes"><div class="big num" id="dbVal">--</div></div>`},
-    timezone:{title:'اختلاف ساعت تقریبی',sub:'بر اساس طول جغرافیایی',html:`
-      <div class="field"><label>طول جغرافیایی</label><input type="number" id="tzLon" step="any"></div>
-      <button class="btn-primary" onclick="document.getElementById('tzRes').classList.add('show');document.getElementById('tzVal').textContent='UTC '+(+tzLon.value/15).toFixed(1)">محاسبه</button>
-      <div class="result-box" id="tzRes"><div class="big num" id="tzVal">--</div></div>`},
-    moon:{title:'فاز تقریبی ماه',sub:'',html:`
-      <button class="btn-primary" onclick="const p=((Date.now()/864e5-18242)%29.53)/29.53;const phases=['ماه نو','هلال','ربع اول','کوژ','ماه کامل','کوژ','ربع آخر','هلال'];document.getElementById('moonRes').classList.add('show');document.getElementById('moonVal').textContent=phases[Math.floor(p*8)%8]">نمایش فاز فعلی</button>
-      <div class="result-box" id="moonRes"><div class="big" id="moonVal" style="font-size:17px">--</div></div>`},
-    sun:{title:'طول تقریبی روز',sub:'بر اساس عرض جغرافیایی',html:`
-      <div class="field"><label>عرض جغرافیایی</label><input type="number" id="sunLat" step="any" value="35"></div>
-      <button class="btn-primary" onclick="const lat=+sunLat.value;const h=12+2*Math.sin(lat*Math.PI/180);document.getElementById('sunRes').classList.add('show');document.getElementById('sunVal').textContent=h.toFixed(1)+' ساعت (تقریبی)'">محاسبه</button>
-      <div class="result-box" id="sunRes"><div class="big num" id="sunVal">--</div></div>`},
-    discount:{title:'محاسبه تخفیف',sub:'',html:`
-      <div class="field"><label>قیمت اصلی</label><input type="number" id="disP"></div>
-      <div class="field"><label>درصد تخفیف</label><input type="number" id="disD"></div>
-      <button class="btn-primary" onclick="const p=+disP.value,d=+disD.value;document.getElementById('disRes').classList.add('show');document.getElementById('disVal').innerHTML='مبلغ تخفیف: '+(p*d/100).toFixed(0)+'<br>قیمت نهایی: '+(p*(1-d/100)).toFixed(0)">محاسبه</button>
-      <div class="result-box" id="disRes"><div class="big" id="disVal" style="font-size:14px">--</div></div>`},
-    tip:{title:'محاسبه انعام',sub:'',html:`
-      <div class="field"><label>مبلغ</label><input type="number" id="tipA"></div>
-      <div class="field"><label>درصد انعام</label><input type="number" id="tipP" value="10"></div>
-      <button class="btn-primary" onclick="document.getElementById('tipRes').classList.add('show');document.getElementById('tipVal').textContent=((+tipA.value)*(+tipP.value)/100).toFixed(0)">محاسبه</button>
-      <div class="result-box" id="tipRes"><div class="big num" id="tipVal">--</div></div>`},
-    interest:{title:'سود ساده',sub:'',html:`
-      <div class="field"><label>اصل سرمایه</label><input type="number" id="intP"></div>
-      <div class="field"><label>نرخ سود سالانه (٪)</label><input type="number" id="intR"></div>
-      <div class="field"><label>مدت (سال)</label><input type="number" id="intT"></div>
-      <button class="btn-primary" onclick="const p=+intP.value,r=+intR.value/100,t=+intT.value;document.getElementById('intRes').classList.add('show');document.getElementById('intVal').textContent=(p*r*t).toFixed(0)">محاسبه سود</button>
-      <div class="result-box" id="intRes"><div class="big num" id="intVal">--</div></div>`},
-    vat:{title:'مالیات بر ارزش افزوده',sub:'',html:`
-      <div class="field"><label>مبلغ</label><input type="number" id="vatA"></div>
-      <div class="field"><label>درصد مالیات</label><input type="number" id="vatP" value="9"></div>
-      <button class="btn-primary" onclick="const a=+vatA.value,p=+vatP.value;document.getElementById('vatRes').classList.add('show');document.getElementById('vatVal').innerHTML='مالیات: '+(a*p/100).toFixed(0)+'<br>جمع: '+(a*(1+p/100)).toFixed(0)">محاسبه</button>
-      <div class="result-box" id="vatRes"><div class="big" id="vatVal" style="font-size:14px">--</div></div>`},
-    constants:{title:'ثابت‌های مفید',sub:'',html:`
-      <div style="font-size:13px;line-height:1.9">
-        π ≈ ۳.۱۴۱۵۹۲۶۵۳۵<br>
-        e ≈ ۲.۷۱۸۲۸۱۸۲۸۴<br>
-        شعاع زمین ≈ ۶۳۷۱ کیلومتر<br>
-        سرعت نور ≈ ۲۹۹۷۹۲ کیلومتر بر ثانیه<br>
-        شتاب گرانش ≈ ۹.۸ m/s²
-      </div>`},
-    password:{title:'رمز تصادفی',sub:'',html:`
-      <div class="field"><label>طول</label><input type="number" id="pwL" value="12" min="4" max="32"></div>
-      <button class="btn-primary" onclick="const c='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%';let s='';for(let i=0;i<+pwL.value;i++)s+=c[Math.floor(Math.random()*c.length)];document.getElementById('pwRes').classList.add('show');document.getElementById('pwVal').textContent=s">تولید</button>
-      <div class="result-box" id="pwRes"><div class="big" id="pwVal" style="font-size:15px;word-break:break-all">--</div></div>`},
-    color:{title:'کد رنگ تصادفی',sub:'',html:`
-      <button class="btn-primary" onclick="const h='#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');document.getElementById('colRes').classList.add('show');document.getElementById('colVal').textContent=h;document.getElementById('colVal').style.background=h;document.getElementById('colVal').style.color='#fff'">تولید رنگ</button>
-      <div class="result-box" id="colRes"><div class="big" id="colVal" style="font-size:17px;padding:8px;border-radius:7px">--</div></div>`},
-    stopwatch:{title:'کرنومتر ساده',sub:'',html:`
-      <div class="big num" id="swVal" style="font-size:28px;text-align:center;margin:10px 0">۰۰:۰۰:۰۰</div>
-      <div style="display:flex;gap:7px">
-        <button class="btn-primary" style="flex:1" onclick="startSW()">شروع</button>
-        <button class="btn-primary" style="flex:1;background:#c98a3e" onclick="stopSW()">توقف</button>
-        <button class="btn-primary" style="flex:1;background:#a8402e" onclick="resetSW()">ریست</button>
-      </div>`},
-    scale:{title:'مقیاس تقریبی',sub:'بر اساس ارتفاع فعلی دوربین',html:`
-      <div class="field"><label>فاصله روی صفحه (پیکسل تقریبی)</label><input type="number" id="scPx" value="100"></div>
-      <div class="field"><label>ارتفاع دوربین (کیلومتر تقریبی)</label><input type="number" id="scH" value="1000"></div>
-      <button class="btn-primary" onclick="document.getElementById('scRes').classList.add('show');document.getElementById('scVal').textContent='تقریباً '+(+scH.value*+scPx.value/500).toFixed(1)+' کیلومتر'">تخمین</button>
-      <div class="result-box" id="scRes"><div class="big num" id="scVal">--</div></div>`}
+    bearing:{title:'زاویه و جهت',sub:'آزیموت بین دو نقطه',html:`<div class="field"><label>عرض نقطه ۱</label><input type="number" id="bLat1" step="any"></div><div class="field"><label>طول نقطه ۱</label><input type="number" id="bLon1" step="any"></div><div class="field"><label>عرض نقطه ۲</label><input type="number" id="bLat2" step="any"></div><div class="field"><label>طول نقطه ۲</label><input type="number" id="bLon2" step="any"></div><button class="btn-primary" onclick="calcBearing()">محاسبه</button><div class="result-box" id="bRes"><div class="big num" id="bVal">--</div></div>`},
+    percent:{title:'درصد',sub:'',html:`<div class="field"><label>عدد</label><input type="number" id="pNum"></div><div class="field"><label>درصد</label><input type="number" id="pPct"></div><button class="btn-primary" onclick="document.getElementById('pRes').classList.add('show');document.getElementById('pVal').textContent=((+pNum.value)*(+pPct.value)/100).toFixed(2)">محاسبه</button><div class="result-box" id="pRes"><div class="big num" id="pVal">--</div></div>`},
+    average:{title:'میانگین',sub:'اعداد را با کاما جدا کنید',html:`<div class="field"><label>اعداد</label><input type="text" id="avgIn" placeholder="12,15,18,20"></div><button class="btn-primary" onclick="const a=avgIn.value.split(',').map(Number).filter(n=>!isNaN(n));document.getElementById('avgRes').classList.add('show');document.getElementById('avgVal').textContent=(a.reduce((s,n)=>s+n,0)/a.length).toFixed(2)">محاسبه</button><div class="result-box" id="avgRes"><div class="big num" id="avgVal">--</div></div>`},
+    power:{title:'توان',sub:'',html:`<div class="field"><label>پایه</label><input type="number" id="powB"></div><div class="field"><label>توان</label><input type="number" id="powE"></div><button class="btn-primary" onclick="document.getElementById('powRes').classList.add('show');document.getElementById('powVal').textContent=Math.pow(+powB.value,+powE.value)">محاسبه</button><div class="result-box" id="powRes"><div class="big num" id="powVal">--</div></div>`},
+    factorial:{title:'فاکتوریل',sub:'n!',html:`<div class="field"><label>n (۰ تا ۲۰)</label><input type="number" id="facN" min="0" max="20"></div><button class="btn-primary" onclick="let n=+facN.value,r=1;for(let i=2;i<=n;i++)r*=i;document.getElementById('facRes').classList.add('show');document.getElementById('facVal').textContent=r">محاسبه</button><div class="result-box" id="facRes"><div class="big num" id="facVal">--</div></div>`},
+    gcd:{title:'ب.م.م و ک.م.م',sub:'',html:`<div class="field"><label>عدد اول</label><input type="number" id="gA"></div><div class="field"><label>عدد دوم</label><input type="number" id="gB"></div><button class="btn-primary" onclick="let a=+gA.value,b=+gB.value;const gcd=(x,y)=>y?gcd(y,x%y):x;const g=gcd(a,b);document.getElementById('gRes').classList.add('show');document.getElementById('gVal').innerHTML='ب.م.م: '+g+'<br>ک.م.م: '+(a*b/g)">محاسبه</button><div class="result-box" id="gRes"><div class="big" id="gVal" style="font-size:14px">--</div></div>`},
+    proportion:{title:'تناسب',sub:'a / b = c / x',html:`<div class="field"><label>a</label><input type="number" id="prA"></div><div class="field"><label>b</label><input type="number" id="prB"></div><div class="field"><label>c</label><input type="number" id="prC"></div><button class="btn-primary" onclick="document.getElementById('prRes').classList.add('show');document.getElementById('prVal').textContent=((+prC.value)*(+prB.value)/(+prA.value)).toFixed(4)">پیدا کردن x</button><div class="result-box" id="prRes"><div class="big num" id="prVal">--</div></div>`},
+    random:{title:'عدد تصادفی',sub:'',html:`<div class="field"><label>از</label><input type="number" id="rndMin" value="1"></div><div class="field"><label>تا</label><input type="number" id="rndMax" value="100"></div><button class="btn-primary" onclick="document.getElementById('rndRes').classList.add('show');document.getElementById('rndVal').textContent=Math.floor(Math.random()*(+rndMax.value-+rndMin.value+1))+ +rndMin.value">تولید</button><div class="result-box" id="rndRes"><div class="big num" id="rndVal">--</div></div>`},
+    roman:{title:'اعداد رومی',sub:'تبدیل عدد به رومی',html:`<div class="field"><label>عدد (۱ تا ۳۹۹۹)</label><input type="number" id="romN" min="1" max="3999" value="2024"></div><button class="btn-primary" onclick="const n=+romN.value;const vals=[1000,900,500,400,100,90,50,40,10,9,5,4,1];const syms=['M','CM','D','CD','C','XC','L','XL','X','IX','V','IV','I'];let num=n,res='';for(let i=0;i<vals.length;i++){while(num>=vals[i]){res+=syms[i];num-=vals[i];}}document.getElementById('romRes').classList.add('show');document.getElementById('romVal').textContent=res">تبدیل</button><div class="result-box" id="romRes"><div class="big num" id="romVal">--</div></div>`},
+    convLength:makeConv('طول',{m:1,km:1000,cm:0.01,mi:1609.34}),
+    convWeight:makeConv('وزن',{kg:1,g:0.001,lb:0.453592}),
+    convTemp:{title:'دما',sub:'',html:`<div class="field"><label>مقدار</label><input type="number" id="tmpV" value="25"></div><div class="field"><label>از</label><select id="tmpFrom"><option>C</option><option>F</option><option>K</option></select></div><div class="field"><label>به</label><select id="tmpTo"><option>C</option><option>F</option><option>K</option></select></div><button class="btn-primary" onclick="convTemp()">تبدیل</button><div class="result-box" id="tmpRes"><div class="big num" id="tmpVal">--</div></div>`},
+    convSpeed:makeConv('سرعت',{'km/h':1,'m/s':3.6,mph:1.60934}),
+    convArea:makeConv('مساحت',{m2:1,km2:1e6,ha:10000}),
+    convData:makeConv('داده',{B:1,KB:1024,MB:1048576,GB:1073741824}),
+    convTime:makeConv('زمان',{s:1,min:60,h:3600,day:86400}),
+    convVolume:makeConv('حجم',{l:1,ml:0.001,m3:1000}),
+    bmi:{title:'شاخص توده بدنی (BMI)',sub:'',html:`<div class="field"><label>قد (cm)</label><input type="number" id="bmiH"></div><div class="field"><label>وزن (kg)</label><input type="number" id="bmiW"></div><button class="btn-primary" onclick="const h=+bmiH.value/100,w=+bmiW.value,b=w/(h*h);let t=b<18.5?'کمبود وزن':b<25?'نرمال':b<30?'اضافه وزن':'چاقی';document.getElementById('bmiRes').classList.add('show');document.getElementById('bmiVal').textContent=b.toFixed(1);document.getElementById('bmiTag').textContent=t">محاسبه</button><div class="result-box" id="bmiRes"><div class="big num" id="bmiVal">--</div><div id="bmiTag" style="margin-top:4px"></div></div>`},
+    idealWeight:{title:'وزن ایده‌آل',sub:'فرمول Devine',html:`<div class="field"><label>جنسیت</label><select id="iwG"><option value="male">مرد</option><option value="female">زن</option></select></div><div class="field"><label>قد (cm)</label><input type="number" id="iwH"></div><button class="btn-primary" onclick="const h=+iwH.value,g=iwG.value;const w=g==='male'?50+0.9*(h-152):45.5+0.9*(h-152);document.getElementById('iwRes').classList.add('show');document.getElementById('iwVal').textContent=w.toFixed(1)+' kg'">محاسبه</button><div class="result-box" id="iwRes"><div class="big num" id="iwVal">--</div></div>`},
+    water:{title:'آب روزانه',sub:'تقریبی',html:`<div class="field"><label>وزن (kg)</label><input type="number" id="watW"></div><button class="btn-primary" onclick="document.getElementById('watRes').classList.add('show');document.getElementById('watVal').textContent=((+watW.value)*0.033).toFixed(1)+' لیتر'">محاسبه</button><div class="result-box" id="watRes"><div class="big num" id="watVal">--</div></div>`},
+    calorie:{title:'کالری پایه',sub:'BMR ساده',html:`<div class="field"><label>وزن (kg)</label><input type="number" id="calW"></div><div class="field"><label>قد (cm)</label><input type="number" id="calH"></div><div class="field"><label>سن</label><input type="number" id="calA"></div><div class="field"><label>جنسیت</label><select id="calG"><option value="male">مرد</option><option value="female">زن</option></select></div><button class="btn-primary" onclick="const w=+calW.value,h=+calH.value,a=+calA.value,g=calG.value;const b=g==='male'?10*w+6.25*h-5*a+5:10*w+6.25*h-5*a-161;document.getElementById('calRes').classList.add('show');document.getElementById('calVal').textContent=Math.round(b)+' kcal'">محاسبه</button><div class="result-box" id="calRes"><div class="big num" id="calVal">--</div></div>`},
+    heartrate:{title:'ضربان هدف',sub:'',html:`<div class="field"><label>سن</label><input type="number" id="hrA"></div><button class="btn-primary" onclick="const max=220-+hrA.value;document.getElementById('hrRes').classList.add('show');document.getElementById('hrVal').innerHTML='حداکثر: '+max+'<br>هدف: '+Math.round(max*0.5)+' – '+Math.round(max*0.85)">محاسبه</button><div class="result-box" id="hrRes"><div class="big" id="hrVal" style="font-size:13px">--</div></div>`},
+    bmr:{title:'BMR',sub:'نرخ متابولیسم پایه',html:`<div class="field"><label>وزن (kg)</label><input type="number" id="bmrW"></div><div class="field"><label>قد (cm)</label><input type="number" id="bmrH"></div><div class="field"><label>سن</label><input type="number" id="bmrA"></div><div class="field"><label>جنسیت</label><select id="bmrG"><option value="male">مرد</option><option value="female">زن</option></select></div><button class="btn-primary" onclick="const w=+bmrW.value,h=+bmrH.value,a=+bmrA.value,g=bmrG.value;const b=g==='male'?88.362+13.397*w+4.799*h-5.677*a:447.593+9.247*w+3.098*h-4.330*a;document.getElementById('bmrRes').classList.add('show');document.getElementById('bmrVal').textContent=Math.round(b)+' kcal'">محاسبه</button><div class="result-box" id="bmrRes"><div class="big num" id="bmrVal">--</div></div>`},
+    bodyfat:{title:'درصد چربی بدن',sub:'روش ساده',html:`<div class="field"><label>جنسیت</label><select id="bfG"><option value="male">مرد</option><option value="female">زن</option></select></div><div class="field"><label>قد (cm)</label><input type="number" id="bfH"></div><div class="field"><label>دور گردن</label><input type="number" id="bfN"></div><div class="field"><label>دور کمر</label><input type="number" id="bfW"></div><button class="btn-primary" onclick="const g=bfG.value,h=+bfH.value,n=+bfN.value,w=+bfW.value;let bf=g==='male'?495/(1.0324-0.19077*Math.log10(w-n)+0.15456*Math.log10(h))-450:495/(1.29579-0.35004*Math.log10(w-n)+0.221*Math.log10(h))-450;document.getElementById('bfRes').classList.add('show');document.getElementById('bfVal').textContent=bf.toFixed(1)+'%'">محاسبه</button><div class="result-box" id="bfRes"><div class="big num" id="bfVal">--</div></div>`},
+    sleep:{title:'خواب پیشنهادی',sub:'بر اساس سن',html:`<div class="field"><label>سن</label><input type="number" id="slA"></div><button class="btn-primary" onclick="const a=+slA.value;let h=a<6?10:a<13?9:a<18?8:a<65?7:7;document.getElementById('slRes').classList.add('show');document.getElementById('slVal').textContent=h+' ساعت'">محاسبه</button><div class="result-box" id="slRes"><div class="big num" id="slVal">--</div></div>`},
+    waistHeight:{title:'نسبت دور کمر به قد',sub:'شاخص سلامت',html:`<div class="field"><label>دور کمر (cm)</label><input type="number" id="whW"></div><div class="field"><label>قد (cm)</label><input type="number" id="whH"></div><button class="btn-primary" onclick="const r=(+whW.value)/(+whH.value);let t=r<0.5?'عالی':r<0.6?'خوب':'نیاز به توجه';document.getElementById('whRes').classList.add('show');document.getElementById('whVal').textContent=r.toFixed(2);document.getElementById('whTag').textContent=t">محاسبه</button><div class="result-box" id="whRes"><div class="big num" id="whVal">--</div><div id="whTag" style="margin-top:4px"></div></div>`},
+    sunrise:{title:'طلوع و غروب',sub:'',html:`<div class="field"><label>عرض</label><input type="number" id="srLat" step="any" value="35.7"></div><div class="field"><label>طول</label><input type="number" id="srLon" step="any" value="51.4"></div><button class="btn-primary" onclick="fetchSunrise()">دریافت</button><div id="srContent" class="loading-row" style="display:none"></div>`},
+    uv:{title:'شاخص UV',sub:'',html:`<div class="field"><label>عرض</label><input type="number" id="uvLat" step="any" value="35.7"></div><div class="field"><label>طول</label><input type="number" id="uvLon" step="any" value="51.4"></div><button class="btn-primary" onclick="fetchUV()">دریافت</button><div id="uvContent" class="loading-row" style="display:none"></div>`},
+    elevation:{title:'ارتفاع',sub:'',html:`<div class="field"><label>عرض</label><input type="number" id="elLat" step="any" value="35.7"></div><div class="field"><label>طول</label><input type="number" id="elLon" step="any" value="51.4"></div><button class="btn-primary" onclick="fetchElevation()">دریافت</button><div id="elContent" class="loading-row" style="display:none"></div>`},
+    iss:{title:'موقعیت ISS',sub:'',html:`<button class="btn-primary" onclick="fetchISS()">موقعیت فعلی</button><div id="issContent" class="loading-row" style="display:none"></div>`},
+    airquality:{title:'کیفیت هوا',sub:'',html:`<div class="field"><label>عرض</label><input type="number" id="aqLat" step="any" value="35.7"></div><div class="field"><label>طول</label><input type="number" id="aqLon" step="any" value="51.4"></div><button class="btn-primary" onclick="fetchAQ()">دریافت</button><div id="aqContent" class="loading-row" style="display:none"></div>`},
+    currency:{title:'تبدیل ارز',sub:'',html:`<div class="field"><label>مبلغ</label><input type="number" id="curAmount" value="100"></div><div class="field"><label>از</label><select id="curFrom"><option>USD</option><option>EUR</option><option>GBP</option></select></div><div class="field"><label>به</label><select id="curTo"><option>EUR</option><option>USD</option><option>GBP</option></select></div><button class="btn-primary" onclick="fetchCurrency()">تبدیل</button><div class="result-box" id="curRes"><div class="big num" id="curVal">--</div></div>`},
+    country:{title:'اطلاعات کشور',sub:'',html:`<div class="field"><label>نام کشور (انگلیسی)</label><input type="text" id="ctName" placeholder="Iran, France..."></div><button class="btn-primary" onclick="fetchCountry()">جستجو</button><div id="ctContent" class="loading-row" style="display:none"></div>`},
+    worldclock:{title:'ساعت جهانی',sub:'',html:`<div class="field"><label>طول جغرافیایی</label><input type="number" id="wcLon" step="any" value="51.4"></div><button class="btn-primary" onclick="const offset=Math.round(+wcLon.value/15);const now=new Date();const utc=now.getTime()+now.getTimezoneOffset()*60000;const local=new Date(utc+offset*3600000);document.getElementById('wcRes').classList.add('show');document.getElementById('wcVal').textContent=local.toLocaleTimeString('fa-IR')">نمایش</button><div class="result-box" id="wcRes"><div class="big num" id="wcVal">--</div></div>`},
+    discount:{title:'تخفیف',sub:'',html:`<div class="field"><label>قیمت</label><input type="number" id="disP"></div><div class="field"><label>درصد</label><input type="number" id="disD"></div><button class="btn-primary" onclick="const p=+disP.value,d=+disD.value;document.getElementById('disRes').classList.add('show');document.getElementById('disVal').innerHTML='تخفیف: '+(p*d/100).toFixed(0)+'<br>نهایی: '+(p*(1-d/100)).toFixed(0)">محاسبه</button><div class="result-box" id="disRes"><div class="big" id="disVal" style="font-size:13px">--</div></div>`},
+    tip:{title:'انعام',sub:'',html:`<div class="field"><label>مبلغ</label><input type="number" id="tipA"></div><div class="field"><label>درصد</label><input type="number" id="tipP" value="10"></div><button class="btn-primary" onclick="document.getElementById('tipRes').classList.add('show');document.getElementById('tipVal').textContent=((+tipA.value)*(+tipP.value)/100).toFixed(0)">محاسبه</button><div class="result-box" id="tipRes"><div class="big num" id="tipVal">--</div></div>`},
+    interest:{title:'سود ساده',sub:'',html:`<div class="field"><label>سرمایه</label><input type="number" id="intP"></div><div class="field"><label>نرخ (٪)</label><input type="number" id="intR"></div><div class="field"><label>سال</label><input type="number" id="intT"></div><button class="btn-primary" onclick="document.getElementById('intRes').classList.add('show');document.getElementById('intVal').textContent=((+intP.value)*(+intR.value)/100*(+intT.value)).toFixed(0)">محاسبه</button><div class="result-box" id="intRes"><div class="big num" id="intVal">--</div></div>`},
+    vat:{title:'مالیات',sub:'',html:`<div class="field"><label>مبلغ</label><input type="number" id="vatA"></div><div class="field"><label>درصد</label><input type="number" id="vatP" value="9"></div><button class="btn-primary" onclick="const a=+vatA.value,p=+vatP.value;document.getElementById('vatRes').classList.add('show');document.getElementById('vatVal').innerHTML='مالیات: '+(a*p/100).toFixed(0)+'<br>جمع: '+(a*(1+p/100)).toFixed(0)">محاسبه</button><div class="result-box" id="vatRes"><div class="big" id="vatVal" style="font-size:13px">--</div></div>`},
+    age:{title:'محاسبه سن',sub:'',html:`<div class="field"><label>تاریخ تولد</label><input type="date" id="ageD"></div><button class="btn-primary" onclick="const b=new Date(ageD.value),n=new Date();let y=n.getFullYear()-b.getFullYear();const m=n.getMonth()-b.getMonth();if(m<0||(m===0&&n.getDate()<b.getDate()))y--;document.getElementById('ageRes').classList.add('show');document.getElementById('ageVal').textContent=y+' سال'">محاسبه</button><div class="result-box" id="ageRes"><div class="big num" id="ageVal">--</div></div>`},
+    daysBetween:{title:'تعداد روز بین دو تاریخ',sub:'',html:`<div class="field"><label>تاریخ اول</label><input type="date" id="db1"></div><div class="field"><label>تاریخ دوم</label><input type="date" id="db2"></div><button class="btn-primary" onclick="const d=Math.abs(new Date(db2.value)-new Date(db1.value))/864e5;document.getElementById('dbRes').classList.add('show');document.getElementById('dbVal').textContent=Math.round(d)+' روز'">محاسبه</button><div class="result-box" id="dbRes"><div class="big num" id="dbVal">--</div></div>`},
+    compoundInterest:{title:'سود مرکب',sub:'',html:`<div class="field"><label>سرمایه اولیه</label><input type="number" id="ciP" value="10000000"></div><div class="field"><label>نرخ سالانه (٪)</label><input type="number" id="ciR" value="20"></div><div class="field"><label>تعداد سال</label><input type="number" id="ciT" value="5"></div><button class="btn-primary" onclick="const p=+ciP.value,r=+ciR.value/100,t=+ciT.value;const final=p*Math.pow(1+r,t);document.getElementById('ciRes').classList.add('show');document.getElementById('ciVal').innerHTML='نهایی: '+Math.round(final).toLocaleString('fa-IR')+'<br>سود: '+Math.round(final-p).toLocaleString('fa-IR')">محاسبه</button><div class="result-box" id="ciRes"><div class="big" id="ciVal" style="font-size:13px">--</div></div>`},
+    emi:{title:'محاسبه قسط وام (EMI)',sub:'',html:`<div class="field"><label>مبلغ وام</label><input type="number" id="emiP" value="500000000"></div><div class="field"><label>نرخ سود سالانه (٪)</label><input type="number" id="emiR" value="18"></div><div class="field"><label>مدت (ماه)</label><input type="number" id="emiN" value="60"></div><button class="btn-primary" onclick="const p=+emiP.value,r=+emiR.value/1200,n=+emiN.value;const emi=p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);document.getElementById('emiRes').classList.add('show');document.getElementById('emiVal').textContent=Math.round(emi).toLocaleString('fa-IR')+' تومان'">محاسبه</button><div class="result-box" id="emiRes"><div class="big num" id="emiVal">--</div></div>`},
+    fuel:{title:'مصرف سوخت',sub:'',html:`<div class="field"><label>مسافت (کیلومتر)</label><input type="number" id="fuD" value="100"></div><div class="field"><label>مصرف (لیتر در ۱۰۰ کیلومتر)</label><input type="number" id="fuC" value="8"></div><div class="field"><label>قیمت لیتر (تومان)</label><input type="number" id="fuP" value="15000"></div><button class="btn-primary" onclick="const d=+fuD.value,c=+fuC.value,p=+fuP.value;const lit=d*c/100;const cost=lit*p;document.getElementById('fuRes').classList.add('show');document.getElementById('fuVal').innerHTML=lit.toFixed(1)+' لیتر<br>'+Math.round(cost).toLocaleString('fa-IR')+' تومان'">محاسبه</button><div class="result-box" id="fuRes"><div class="big" id="fuVal" style="font-size:13px">--</div></div>`},
+    pace:{title:'سرعت دویدن (Pace)',sub:'',html:`<div class="field"><label>مسافت (کیلومتر)</label><input type="number" id="paD" value="5" step="0.1"></div><div class="field"><label>زمان (دقیقه)</label><input type="number" id="paT" value="30"></div><button class="btn-primary" onclick="const d=+paD.value,t=+paT.value;const pace=t/d;const min=Math.floor(pace);const sec=Math.round((pace-min)*60);document.getElementById('paRes').classList.add('show');document.getElementById('paVal').textContent=min+':'+String(sec).padStart(2,'0')+' /کیلومتر'">محاسبه</button><div class="result-box" id="paRes"><div class="big num" id="paVal">--</div></div>`},
+    password:{title:'تولید رمز عبور قوی',sub:'',html:`<div class="field"><label>طول رمز</label><input type="number" id="pwL" value="12" min="6" max="32"></div><button class="btn-primary" onclick="const len=+pwL.value;const chars='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';let res='';for(let i=0;i<len;i++)res+=chars[Math.floor(Math.random()*chars.length)];document.getElementById('pwRes').classList.add('show');document.getElementById('pwVal').textContent=res">تولید</button><div class="result-box" id="pwRes"><div class="big num" id="pwVal" style="font-size:14px;word-break:break-all">--</div></div>`},
+    timezone:{title:'تبدیل منطقه زمانی',sub:'اختلاف ساعت نسبت به تهران',html:`<div class="field"><label>ساعت فعلی تهران</label><input type="time" id="tzT" value="12:00"></div><div class="field"><label>اختلاف ساعت (مثلاً +3.5 یا -5)</label><input type="number" id="tzO" value="0" step="0.5"></div><button class="btn-primary" onclick="const [h,m]=tzT.value.split(':').map(Number);const offset=+tzO.value;let nh=h+offset;while(nh>=24)nh-=24;while(nh<0)nh+=24;document.getElementById('tzRes').classList.add('show');document.getElementById('tzVal').textContent=String(Math.floor(nh)).padStart(2,'0')+':'+String(m).padStart(2,'0')">محاسبه</button><div class="result-box" id="tzRes"><div class="big num" id="tzVal">--</div></div>`}
   };
 
   const tool=tools[id];
-  if(!tool){title.textContent='ابزار';body.innerHTML='<div class="loading-row">این ابزار به زودی کامل می‌شود</div>';return;}
+  if(!tool){title.textContent='ابزار';body.innerHTML='<div class="loading-row">این ابزار به زودی اضافه می‌شود</div>';return;}
   title.textContent=tool.title;
   sub.textContent=tool.sub||'';
   body.innerHTML=tool.html;
-  if(id==='bodyfat'){
-    document.getElementById('bfG').onchange=e=>{document.getElementById('bfHipF').style.display=e.target.value==='female'?'block':'none';};
-  }
 }
 
 function makeConv(title,units){
   const opts=Object.keys(units).map(u=>`<option value="${u}">${u}</option>`).join('');
-  return{title:'تبدیل '+title,sub:'',html:`
-    <div class="field"><label>مقدار</label><input type="number" id="cvV" value="1"></div>
-    <div class="field"><label>از</label><select id="cvFrom">${opts}</select></div>
-    <div class="field"><label>به</label><select id="cvTo">${opts}</select></div>
-    <button class="btn-primary" onclick="const v=+cvV.value,f=cvFrom.value,t=cvTo.value,u=${JSON.stringify(units)};document.getElementById('cvRes').classList.add('show');document.getElementById('cvVal').textContent=((v*u[f])/u[t]).toFixed(6)">تبدیل</button>
-    <div class="result-box" id="cvRes"><div class="big num" id="cvVal">--</div></div>`};
+  return{title:'تبدیل '+title,sub:'',html:`<div class="field"><label>مقدار</label><input type="number" id="cvV" value="1"></div><div class="field"><label>از</label><select id="cvFrom">${opts}</select></div><div class="field"><label>به</label><select id="cvTo">${opts}</select></div><button class="btn-primary" onclick="const v=+cvV.value,f=cvFrom.value,t=cvTo.value,u=${JSON.stringify(units)};document.getElementById('cvRes').classList.add('show');document.getElementById('cvVal').textContent=((v*u[f])/u[t]).toFixed(6)">تبدیل</button><div class="result-box" id="cvRes"><div class="big num" id="cvVal">--</div></div>`};
 }
 
 function calcBearing(){
@@ -963,24 +907,6 @@ function convTemp(){
   document.getElementById('tmpRes').classList.add('show');
   document.getElementById('tmpVal').textContent=r.toFixed(2);
 }
-function calcBF(){
-  const g=bfG.value,h=+bfH.value,n=+bfN.value,w=+bfW.value,hip=+bfHip.value||0;
-  let bf;
-  if(g==='male') bf=495/(1.0324-0.19077*Math.log10(w-n)+0.15456*Math.log10(h))-450;
-  else bf=495/(1.29579-0.35004*Math.log10(w+hip-n)+0.221*Math.log10(h))-450;
-  document.getElementById('bfRes').classList.add('show');
-  document.getElementById('bfVal').textContent=bf.toFixed(1)+'%';
-}
-function toDMS(){
-  function dms(dec){const d=Math.floor(Math.abs(dec));const m=Math.floor((Math.abs(dec)-d)*60);const s=((Math.abs(dec)-d-m/60)*3600).toFixed(1);return `${d}° ${m}' ${s}"`;}
-  document.getElementById('cdRes').classList.add('show');
-  document.getElementById('cdVal').innerHTML=`عرض: ${dms(+cdLat.value)}<br>طول: ${dms(+cdLon.value)}`;
-}
-
-let swInterval=null,swStart=0,swElapsed=0;
-function startSW(){if(swInterval)return;swStart=Date.now()-swElapsed;swInterval=setInterval(()=>{swElapsed=Date.now()-swStart;const ms=Math.floor(swElapsed%1000/10).toString().padStart(2,'0');const s=Math.floor(swElapsed/1000)%60;const m=Math.floor(swElapsed/60000);document.getElementById('swVal').textContent=`${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}:${ms}`;},50);}
-function stopSW(){clearInterval(swInterval);swInterval=null;}
-function resetSW(){stopSW();swElapsed=0;document.getElementById('swVal').textContent='۰۰:۰۰:۰۰';}
 
 async function fetchWeather(lat,lon,label){
   const cont=document.getElementById('wContent');
@@ -989,16 +915,92 @@ async function fetchWeather(lat,lon,label){
     const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,pressure_msl`);
     const d=await r.json();
     const c=d.current;
-    cont.innerHTML=`<div style="margin-top:11px;padding:11px;background:var(--accent-soft);border-radius:10px;text-align:center">
-      <div style="font-weight:600;margin-bottom:3px">${label}</div>
-      <div style="font-size:26px;font-weight:800;color:var(--accent)">${c.temperature_2m}°C</div>
-      <div style="display:flex;justify-content:space-around;margin-top:7px;font-size:12px">
-        <div>رطوبت<br><b>${c.relative_humidity_2m}%</b></div>
-        <div>باد<br><b>${c.wind_speed_10m}</b></div>
-        <div>فشار<br><b>${Math.round(c.pressure_msl)}</b></div>
-      </div>
-    </div>`;
+    cont.innerHTML=`<div style="margin-top:10px;padding:10px;background:var(--accent-soft);border-radius:10px;text-align:center"><div style="font-weight:600;margin-bottom:3px">${label}</div><div style="font-size:23px;font-weight:800;color:var(--accent)">${c.temperature_2m}°C</div><div style="display:flex;justify-content:space-around;margin-top:6px;font-size:11px"><div>رطوبت<br><b>${c.relative_humidity_2m}%</b></div><div>باد<br><b>${c.wind_speed_10m}</b></div><div>فشار<br><b>${Math.round(c.pressure_msl)}</b></div></div></div>`;
   }catch{cont.innerHTML='<div class="loading-row">خطا</div>';}
+}
+
+async function fetchSunrise(){
+  const lat=+srLat.value, lon=+srLon.value;
+  const cont=document.getElementById('srContent');
+  cont.style.display='block'; cont.innerHTML='در حال دریافت...';
+  try{
+    const r=await fetch(`https://api.sunrisesunset.io/json?lat=${lat}&lng=${lon}`);
+    const d=await r.json();
+    const res=d.results;
+    cont.innerHTML=`<div style="padding:10px;background:var(--accent-soft);border-radius:10px;font-size:12.5px;line-height:1.7;text-align:right">طلوع: <b>${res.sunrise}</b><br>غروب: <b>${res.sunset}</b><br>ظهر خورشیدی: <b>${res.solar_noon}</b><br>طول روز: <b>${res.day_length}</b></div>`;
+  }catch{cont.innerHTML='خطا';}
+}
+
+async function fetchUV(){
+  const lat=+uvLat.value, lon=+uvLon.value;
+  const cont=document.getElementById('uvContent');
+  cont.style.display='block'; cont.innerHTML='در حال دریافت...';
+  try{
+    const r=await fetch(`https://currentuvindex.com/api/v1/uvi?latitude=${lat}&longitude=${lon}`);
+    const d=await r.json();
+    cont.innerHTML=`<div style="padding:10px;background:var(--accent-soft);border-radius:10px;text-align:center"><div style="font-size:21px;font-weight:800;color:var(--accent)">UV: ${d.now?.uvi ?? '--'}</div></div>`;
+  }catch{cont.innerHTML='خطا';}
+}
+
+async function fetchElevation(){
+  const lat=+elLat.value, lon=+elLon.value;
+  const cont=document.getElementById('elContent');
+  cont.style.display='block'; cont.innerHTML='در حال دریافت...';
+  try{
+    const r=await fetch(`https://openzenith.cyopsys.com/api/elevation?lat=${lat}&lon=${lon}`);
+    const d=await r.json();
+    cont.innerHTML=`<div style="padding:10px;background:var(--accent-soft);border-radius:10px;text-align:center"><div style="font-size:21px;font-weight:800;color:var(--accent)">${d.elevation ?? '--'} متر</div></div>`;
+  }catch{cont.innerHTML='خطا';}
+}
+
+async function fetchISS(){
+  const cont=document.getElementById('issContent');
+  cont.style.display='block'; cont.innerHTML='در حال دریافت...';
+  try{
+    const r=await fetch('https://api.open-notify.org/iss-now.json');
+    const d=await r.json();
+    const lat=+d.iss_position.latitude, lon=+d.iss_position.longitude;
+    cont.innerHTML=`<div style="padding:10px;background:var(--accent-soft);border-radius:10px;text-align:center;font-size:12.5px">عرض: <b>${lat.toFixed(2)}</b><br>طول: <b>${lon.toFixed(2)}</b><br><button class="btn-primary" style="margin-top:8px" onclick="closeModal();flyTo(${lat},${lon})">پرواز به ISS</button></div>`;
+  }catch{cont.innerHTML='خطا';}
+}
+
+async function fetchAQ(){
+  const lat=+aqLat.value, lon=+aqLon.value;
+  const cont=document.getElementById('aqContent');
+  cont.style.display='block'; cont.innerHTML='در حال دریافت...';
+  try{
+    const r=await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm10,pm2_5,european_aqi`);
+    const d=await r.json();
+    const c=d.current;
+    cont.innerHTML=`<div style="padding:10px;background:var(--accent-soft);border-radius:10px;text-align:center"><div style="font-size:19px;font-weight:800;color:var(--accent)">AQI: ${c.european_aqi||'--'}</div><div style="margin-top:5px;font-size:11.5px">PM2.5: ${c.pm2_5} · PM10: ${c.pm10}</div></div>`;
+  }catch{cont.innerHTML='خطا';}
+}
+
+async function fetchCurrency(){
+  const amount=+curAmount.value, from=curFrom.value, to=curTo.value;
+  try{
+    const r=await fetch(`https://api.frankfurter.app/latest?amount=${amount}&from=${from}&to=${to}`);
+    const d=await r.json();
+    document.getElementById('curRes').classList.add('show');
+    document.getElementById('curVal').textContent=(d.rates[to]||0).toFixed(2)+' '+to;
+  }catch{
+    document.getElementById('curRes').classList.add('show');
+    document.getElementById('curVal').textContent='خطا';
+  }
+}
+
+async function fetchCountry(){
+  const name=ctName.value.trim();
+  if(!name)return;
+  const cont=document.getElementById('ctContent');
+  cont.style.display='block'; cont.innerHTML='در حال جستجو...';
+  try{
+    const r=await fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(name)}?fields=name,capital,population,area,region`);
+    const d=await r.json();
+    if(!d[0]){cont.innerHTML='یافت نشد';return;}
+    const c=d[0];
+    cont.innerHTML=`<div style="padding:10px;background:var(--accent-soft);border-radius:10px;text-align:right;font-size:12px;line-height:1.7"><b>${c.name.common}</b><br>پایتخت: ${c.capital?.[0]||'--'}<br>جمعیت: ${c.population?.toLocaleString('fa-IR')||'--'}<br>مساحت: ${c.area?.toLocaleString('fa-IR')||'--'} km²<br>منطقه: ${c.region||'--'}</div>`;
+  }catch{cont.innerHTML='خطا';}
 }
 
 async function loadEq(){
@@ -1007,11 +1009,11 @@ async function loadEq(){
     const r=await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson');
     const d=await r.json();
     cont.innerHTML='';
-    (d.features||[]).slice(0,12).forEach(f=>{
+    (d.features||[]).slice(0,10).forEach(f=>{
       const p=f.properties,[lon,lat]=f.geometry.coordinates;
       const div=document.createElement('div');
       div.className='eq-item';
-      div.innerHTML=`<div class="mag">M ${p.mag.toFixed(1)}</div><div style="font-size:12px;margin-top:2px">${p.place}</div>`;
+      div.innerHTML=`<div class="mag">M ${p.mag.toFixed(1)}</div><div style="font-size:11px;margin-top:2px">${p.place}</div>`;
       div.onclick=()=>{closeModal();flyTo(lat,lon);};
       cont.appendChild(div);
     });
